@@ -1,0 +1,669 @@
+/* ============================================================================
+ * FILE: src/pages/CommerceKontrak.module.css
+ * DESKRIPSI: Styling halaman Kontrak Kerja yang selaras 100% dengan desain
+ *            CommerceDashboard (Navbar Logo BPL, Kartu KPI ber-ikon, & Tabel).
+ * ============================================================================ */
+
+ .pageWrapper {
+    min-height: 100vh;
+    background-color: #f4f7fb;
+    color: #0f172a;
+    font-family: var(--font-body), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding-bottom: 64px;
+  }
+  
+  /* --- [BAGIAN 1: TOP CORPORATE BLUE NAVBAR] --- */
+  .topBlueBar {
+    background: linear-gradient(90deg, #0066cc 0%, #0284c7 100%);
+    color: #ffffff;
+    padding: 0 32px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .brandGroup {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
+    text-align: left;
+    padding: 0;
+  }
+  
+  .topRight {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  
+  .notifBtn {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  }
+  
+  .adminInfo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .adminText {
+    text-align: right;
+  }
+  
+  .adminName {
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  
+  .adminRole {
+    font-size: 11px;
+    opacity: 0.85;
+  }
+  
+  .adminAvatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: #fef08a;
+    color: #1e3a8a;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffffff;
+  }
+  
+  /* --- [BAGIAN 2: MODULE SUB-HEADER & PILL NAVIGATION] --- */
+  .subHeader {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  
+  .subHeaderLeft {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  
+  .homeBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #0ea5e9;
+    color: #ffffff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  
+  .homeBtn:hover {
+    background-color: #0284c7;
+  }
+  
+  .moduleTitle {
+    font-family: var(--font-heading), sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  
+  .moduleSubtitle {
+    font-size: 12.5px;
+    color: #0284c7;
+    margin-top: 2px;
+  }
+  
+  .subNavPill {
+    background-color: #0f172a;
+    padding: 5px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  
+  .subNavBtn {
+    background: transparent;
+    border: none;
+    color: #cbd5e1;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .subNavBtn:hover {
+    color: #ffffff;
+  }
+  
+  .subNavBtnActive {
+    background-color: #0ea5e9;
+    color: #ffffff;
+  }
+  
+  /* --- [BAGIAN 3: MAIN CONTAINER & KPI CARDS GAYA DASHBOARD] --- */
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 28px 32px 0;
+  }
+  
+  .pageTopRow {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  
+  .pageTitle {
+    font-family: var(--font-heading), sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  
+  .pageDesc {
+    font-size: 13.5px;
+    color: #64748b;
+    margin-top: 4px;
+  }
+  
+  .salesAlertBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(245, 158, 11, 0.12);
+  }
+  
+  .kpiGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+  
+  @media (max-width: 1024px) {
+    .kpiGrid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  
+  @media (max-width: 560px) {
+    .kpiGrid {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  .kpiCard {
+    background-color: #ffffff;
+    border: 1px solid #edf2f7;
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  
+  .kpiTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  
+  .kpiLabel {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #0284c7;
+    text-transform: uppercase;
+  }
+  
+  .kpiIconBox {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background-color: #f0f9ff;
+    color: #0284c7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .kpiValue {
+    font-family: var(--font-heading), sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 6px;
+  }
+  
+  .kpiSub {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.4;
+  }
+  
+  .kpiFootPositive {
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #10b981;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  
+  .kpiFootWarning {
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #f59e0b;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  
+  /* --- [BAGIAN 4: CARD SECTION, TOOLBAR & TABLE] --- */
+  .cardSection {
+    background-color: #ffffff;
+    border: 1px solid #edf2f7;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+  }
+  
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  
+  .toolbarLeft {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  
+  .searchBox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 9px 14px;
+    min-width: 300px;
+  }
+  
+  .searchInput {
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 13.5px;
+    color: #0f172a;
+    width: 100%;
+  }
+  
+  .filterSelect {
+    padding: 9px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    background-color: #f8fafc;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    outline: none;
+    cursor: pointer;
+  }
+  
+  .primaryBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #0ea5e9;
+    color: #ffffff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 11px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  
+  .primaryBtn:hover {
+    background-color: #0284c7;
+  }
+  
+  .primaryBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  
+  .tableWrapper {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+  }
+  
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: center;
+  }
+  
+  .table th {
+    background-color: #1da1f2;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 13px 14px;
+    border: 1px solid #bae6fd;
+    white-space: nowrap;
+  }
+  
+  .table td {
+    padding: 12px 14px;
+    border: 1px solid #f1f5f9;
+    color: #1e293b;
+    white-space: nowrap;
+  }
+  
+  .table tr:hover td {
+    background-color: #f8fafc;
+  }
+  
+  .textLeft {
+    text-align: left !important;
+  }
+  
+  .textRight {
+    text-align: right !important;
+  }
+  
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background-color: #e0f2fe;
+    color: #0369a1;
+  }
+  
+  .badgeSales {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    background-color: #dcfce7;
+    color: #15803d;
+  }
+  
+  .badgeManual {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    background-color: #f1f5f9;
+    color: #475569;
+  }
+  
+  .badgeWarning {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    font-weight: 600;
+    background-color: #fef3c7;
+    color: #b45309;
+  }
+  
+  .actionGroup {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .editBtn {
+    background-color: #fef3c7;
+    color: #b45309;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  
+  .editBtn:hover {
+    background-color: #fde68a;
+  }
+  
+  .deleteBtn {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  
+  .deleteBtn:hover {
+    background-color: #fecaca;
+  }
+  
+  .emptyState {
+    text-align: center;
+    padding: 46px 16px;
+    color: #64748b;
+    font-size: 13.5px;
+  }
+  
+  /* --- [BAGIAN 5: MODAL OVERLAY & FORM] --- */
+  .modalOverlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+    overflow-y: auto;
+  }
+  
+  .modalCard {
+    background-color: #ffffff;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 640px;
+    padding: 26px;
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  
+  .modalHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  
+  .modalTitle {
+    font-family: var(--font-heading), sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  
+  .closeBtn {
+    background: transparent;
+    border: none;
+    color: #64748b;
+    cursor: pointer;
+  }
+  
+  .salesPullBox {
+    background-color: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+  
+  .salesPullLabel {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0369a1;
+    margin-bottom: 6px;
+  }
+  
+  .salesPullHint {
+    font-size: 11.5px;
+    color: #0284c7;
+    margin-top: 6px;
+  }
+  
+  .formGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  
+  @media (max-width: 600px) {
+    .formGrid {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  .formLabel {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 6px;
+  }
+  
+  .formInput,
+  .formSelect {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 13.5px;
+    color: #0f172a;
+    background-color: #ffffff;
+    outline: none;
+  }
+  
+  .formInput:focus,
+  .formSelect:focus {
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+  }
+  
+  .marginPreviewBox {
+    margin-top: 16px;
+    padding: 12px 16px;
+    background-color: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .marginPreviewLabel {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #065f46;
+  }
+  
+  .marginPreviewValue {
+    font-size: 15px;
+    font-weight: 700;
+    color: #059669;
+  }
+  
+  .modalFooter {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 14px;
+    border-top: 1px solid #f1f5f9;
+  }
+  
+  .cancelBtn {
+    background-color: #f1f5f9;
+    color: #475569;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  
+  .cancelBtn:hover {
+    background-color: #e2e8f0;
+  }

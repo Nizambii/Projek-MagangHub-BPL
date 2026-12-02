@@ -233,12 +233,18 @@ const CommerceSales = () => {
           type="button"
           onClick={() => router.push('/dashboard')}
           className={styles.brandGroup}
+          title="Kembali ke Main Dashboard"
         >
-          <div className={styles.brandCircle}>bpl</div>
-          <div>
-            <div className={styles.brandTitle}>BPL Integrated System</div>
-            <div className={styles.brandSub}>BAHTERA PESAT LINTASBUANA</div>
-          </div>
+          <img
+            src="/logo-bpl.png"
+            alt="Logo BPL"
+            style={{
+              height: '44px',
+              width: 'auto',
+              objectFit: 'contain',
+              display: 'block',
+            }}
+          />
         </button>
 
         <div className={styles.topRight}>
