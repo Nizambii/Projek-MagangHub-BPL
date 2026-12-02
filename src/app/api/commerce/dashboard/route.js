@@ -1,0 +1,140 @@
+import { NextResponse } from 'next/server';
+import { PrismaClient } from '@prisma/client';
+
+const globalForPrisma = global;
+const prisma = globalForPrisma.prisma || new PrismaClient();
+if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
+
+export async function GET(request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const kategori = searchParams.get('kategori') || 'ALL';
+
+    const whereKategori =
+      kategori !== 'ALL' ? { kategoriCommerce: kategori } : {};
+
+    // 1. Ambil data Mitra
+    const mitraList = await prisma.mitra.findMany({
+      where: whereKategori,
+      orderBy: { tanggalJoin: 'desc' },
+    });
+
+    // 2. Ambil data Kontrak Kerja beserta nama Mitranya
+    const kontrakList = await prisma.kontrakKerja.findMany({
+      where: whereKategori,
+      include: { mitra: true },
+      orderBy: { nilaiProyek: 'desc' },
+    });
+
+    // 3. Ambil data Sales Pipeline (Tahapan Funnel)
+    const pipelineList = await prisma.salesPipeline.findMany({
+      where: whereKategori,
+    });
+
+    // 4. Ambil data Laporan Profitabilitas Bulanan
+    const profitabilitasList = await prisma.profitabilitasBulanan.findMany({
+      where: kategori !== 'ALL' ? { mitra: { kategoriCommerce: kategori } } : {},
+      include: { mitra: true },
+    });
+
+    // --- KALKULASI KPI UTAMA ---
+    const totalTAD = kontrakList.reduce((sum, item) => sum + item.jumlahTAD, 0);
+    const totalMitraAktif = mitraList.filter((m) => m.statusAktif).length;
+    const totalPendapatan = kontrakList.reduce(
+      (sum, item) => sum + item.nilaiProyek,
+      0
+    );
+    const totalMargin = kontrakList.reduce((sum, item) => sum + item.margin, 0);
+
+    const now = new Date();
+    const sixtyDaysLater = new Date();
+    sixtyDaysLater.setDate(now.getDate() + 60);
+
+    const kontrakSegeraBerakhir = kontrakList.filter((k) => {
+      const end = new Date(k.tglSelesai);
+      return end >= now && end <= sixtyDaysLater;
+    });
+
+    // --- KALKULASI TAHAPAN FUNNEL ---
+    const funnelCounts = {
+      INFO_PELUANG: pipelineList.filter((p) => p.tahapan === 'INFO_PELUANG').length,
+      PENAWARAN: pipelineList.filter((p) => p.tahapan === 'PENAWARAN').length,
+      NEGOSIASI: pipelineList.filter((p) => p.tahapan === 'NEGOSIASI').length,
+      MENUNGGU_PERSETUJUAN: pipelineList.filter(
+        (p) => p.tahapan === 'MENUNGGU_PERSETUJUAN'
+      ).length,
+      DATA_PO: pipelineList.filter((p) => p.tahapan === 'DATA_PO').length,
+      total: pipelineList.length,
+    };
+
+    // --- TOP 5 PENDAPATAN & MARGIN MITRA ---
+    const top5Pendapatan = [...kontrakList]
+      .sort((a, b) => b.nilaiProyek - a.nilaiProyek)
+      .slice(0, 5)
+      .map((k) => ({
+        namaMitra: k.mitra.namaMitra,
+        nilai: k.nilaiProyek,
+      }));
+
+    const top5Margin = [...kontrakList]
+      .sort((a, b) => b.margin - a.margin)
+      .slice(0, 5)
+      .map((k) => ({
+        namaMitra: k.mitra.namaMitra,
+        nilai: k.margin,
+      }));
+
+    // --- PENDAPATAN & TAD PER KATEGORI COMMERCE (I, II, III) ---
+    const allKontrak = await prisma.kontrakKerja.findMany();
+    const kategoriSummary = {
+      COMMERCE_1: {
+        pendapatan: allKontrak
+          .filter((k) => k.kategoriCommerce === 'COMMERCE_1')
+          .reduce((s, k) => s + k.nilaiProyek, 0),
+        tad: allKontrak
+          .filter((k) => k.kategoriCommerce === 'COMMERCE_1')
+          .reduce((s, k) => s + k.jumlahTAD, 0),
+      },
+      COMMERCE_2: {
+        pendapatan: allKontrak
+          .filter((k) => k.kategoriCommerce === 'COMMERCE_2')
+          .reduce((s, k) => s + k.nilaiProyek, 0),
+        tad: allKontrak
+          .filter((k) => k.kategoriCommerce === 'COMMERCE_2')
+          .reduce((s, k) => s + k.jumlahTAD, 0),
+      },
+      COMMERCE_3: {
+        pendapatan: allKontrak
+          .filter((k) => k.kategoriCommerce === 'COMMERCE_3')
+          .reduce((s, k) => s + k.nilaiProyek, 0),
+        tad: allKontrak
+          .filter((k) => k.kategoriCommerce === 'COMMERCE_3')
+          .reduce((s, k) => s + k.jumlahTAD, 0),
+      },
+    };
+
+    return NextResponse.json({
+      kpi: {
+        totalTAD,
+        totalMitraAktif,
+        totalPendapatan,
+        totalMargin,
+        kontrakSegeraBerakhirCount: kontrakSegeraBerakhir.length,
+      },
+      funnel: funnelCounts,
+      top5Pendapatan,
+      top5Margin,
+      kategoriSummary,
+      mitraTerbaru: mitraList.slice(0, 5),
+      kontrakAkanBerakhir: kontrakSegeraBerakhir.slice(0, 5),
+      marginPerProyek: kontrakList.slice(0, 5),
+      profitabilitas: profitabilitasList,
+    });
+  } catch (error) {
+    console.error('Error API Commerce Dashboard:', error);
+    return NextResponse.json(
+      { error: 'Gagal mengambil data dashboard commerce' },
+      { status: 500 }
+    );
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "name": "nama-project-kamu",
+  "name": "projek-maganghub-bpl",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,9 +9,13 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "bcryptjs": "^3.0.3",
+    "lucide-react": "^0.454.0",
+    "next": "14.2.35",
+    "prisma": "^5.22.0",
     "react": "^18",
-    "react-dom": "^18",
-    "next": "14.2.35"
+    "react-dom": "^18"
   },
   "devDependencies": {
     "eslint": "^8",

@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("STAFF")
+  createdAt DateTime @default(now())
+}
+
+// ==========================================
+// MODUL COMMERCE (FSD-01 & Desain Dashboard)
+// ==========================================
+
+model Mitra {
+  id                Int                     @id @default(autoincrement())
+  namaMitra         String
+  tanggalJoin       DateTime
+  divisi            String                  // Contoh: Jakarta, Surabaya, Bekasi
+  kota              String                  // Contoh: Kontruksi, Teknologi Informasi, Logistik
+  industri          String                  // Contoh: Divisi Utama, Regional Barat
+  kategoriCommerce  String                  // COMMERCE_1, COMMERCE_2, COMMERCE_3
+  tglMulaiKontrak   DateTime
+  tglSelesaiKontrak DateTime
+  statusAktif       Boolean                 @default(true)
+  createdAt         DateTime                @default(now())
+
+  kontrakKerja      KontrakKerja[]
+  salesPipelines    SalesPipeline[]
+  profitabilitas    ProfitabilitasBulanan[]
+}
+
+model SalesPipeline {
+  id               Int      @id @default(autoincrement())
+  judulPeluang     String
+  tahapan          String   // INFO_PELUANG, PENAWARAN, NEGOSIASI, MENUNGGU_PERSETUJUAN, DATA_PO
+  kategoriCommerce String   // COMMERCE_1, COMMERCE_2, COMMERCE_3
+  estimasiNilai    Float    @default(0)
+  mitraId          Int?
+  mitra            Mitra?   @relation(fields: [mitraId], references: [id], onDelete: SetNull)
+  createdAt        DateTime @default(now())
+}
+
+model KontrakKerja {
+  id               Int      @id @default(autoincrement())
+  nomorPO          String   @unique
+  namaPO           String   // Contoh: Programmer, Designer, Tenaga Kerja Cabang Digital
+  jenisKontrak     String   // Contoh: Perpanjangan Kontrak, Proyek Baru, Pembaruan Sistem
+  kategoriCommerce String   // COMMERCE_1, COMMERCE_2, COMMERCE_3
+  tglMulai         DateTime
+  tglSelesai       DateTime
+  jumlahTAD        Int      @default(0) // Jumlah Tenaga Alih Daya
+  nilaiProyek      Float    @default(0) // Revenue / Nilai Kontrak
+  biayaCOGS        Float    @default(0) // Biaya delivery & resource
+  margin           Float    @default(0) // Margin bersih
+  mitraId          Int
+  mitra            Mitra    @relation(fields: [mitraId], references: [id], onDelete: Cascade)
+  createdAt        DateTime @default(now())
+}
+
+model ProfitabilitasBulanan {
+  id         Int      @id @default(autoincrement())
+  bulan      String   // Januari, Februari, Maret, dst.
+  tahun      Int      @default(2026)
+  revenue    Float    @default(0)
+  cogs       Float    @default(0)
+  grossProfit Float   @default(0)
+  marginPersen Float  @default(0)
+  mitraId    Int
+  mitra      Mitra    @relation(fields: [mitraId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+}

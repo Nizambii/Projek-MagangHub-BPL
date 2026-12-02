@@ -1,0 +1,511 @@
+.container {
+    min-height: 100vh;
+    background-color: #f8fafc;
+    background-image: radial-gradient(#e2e8f0 0.75px, transparent 0.75px);
+    background-size: 24px 24px;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #0f172a;
+  }
+  
+  /* Modern Glass Navbar */
+  .navbar {
+    background-color: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  
+  .navContent {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 28px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  /* Clickable Company Logo */
+  .logoButton {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: transparent;
+    border: none;
+    padding: 6px 10px;
+    margin-left: -10px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+    text-align: left;
+  }
+  
+  .logoButton:hover {
+    background-color: #f1f5f9;
+  }
+  
+  .logoButton:active {
+    transform: scale(0.98);
+  }
+  
+  .logoImage {
+    height: 40px;
+    width: auto;
+    object-fit: contain;
+  }
+  
+  .logoFallback {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .logoMark {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(29, 78, 216, 0.25);
+  }
+  
+  .companyName {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+  
+  .systemTag {
+    font-size: 11px;
+    font-weight: 500;
+    color: #64748b;
+    letter-spacing: 0.3px;
+  }
+  
+  /* Right User Controls */
+  .userMenu {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  
+  .iconBtn {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    color: #475569;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  
+  .iconBtn:hover {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+    color: #0f172a;
+  }
+  
+  .notifDot {
+    width: 8px;
+    height: 8px;
+    background-color: #ef4444;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    position: absolute;
+    top: 6px;
+    right: 6px;
+  }
+  
+  .divider {
+    width: 1px;
+    height: 26px;
+    background-color: #e2e8f0;
+  }
+  
+  .profileBox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .profileText {
+    text-align: right;
+  }
+  
+  .profileName {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+  
+  .profileRole {
+    font-size: 11.5px;
+    color: #64748b;
+  }
+  
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .logoutBtn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background-color: #ffffff;
+    border: 1px solid #fee2e2;
+    color: #dc2626;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .logoutBtn:hover {
+    background-color: #fef2f2;
+    border-color: #fca5a5;
+  }
+  
+  /* Main Content Area */
+  .main {
+    flex: 1;
+    max-width: 1240px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 36px 28px 56px;
+  }
+  
+  /* Modern Hero Header */
+  .heroCard {
+    background: linear-gradient(125deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
+    border-radius: 20px;
+    padding: 36px 40px;
+    color: #ffffff;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 35px -15px rgba(30, 58, 138, 0.35);
+  }
+  
+  .heroGlow {
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 260px;
+    height: 260px;
+    background: radial-gradient(circle, rgba(96, 165, 250, 0.25) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  
+  .heroBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #e0f2fe;
+    margin-bottom: 14px;
+  }
+  
+  .heroTitle {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    margin-bottom: 8px;
+  }
+  
+  .heroDesc {
+    font-size: 14.5px;
+    color: #cbd5e1;
+    max-width: 640px;
+    line-height: 1.6;
+  }
+  
+  /* Division Filter Tabs */
+  .filterBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  
+  .card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 24px 22px 22px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  }
+  
+  /* Garis aksen gradasi di bagian paling atas kartu */
+  .cardTopBar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    transition: height 0.2s ease;
+  }
+  
+  .card:hover .cardTopBar {
+    height: 7px;
+  }
+  
+  .card:hover {
+    border-color: #cbd5e1;
+    transform: translateY(-4px);
+    box-shadow: 0 16px 30px -10px rgba(15, 23, 42, 0.12);
+  }
+  .tabsContainer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background-color: #ffffff;
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  
+  .tabBtn {
+    background: transparent;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .tabBtn:hover {
+    color: #0f172a;
+    background-color: #f8fafc;
+  }
+  
+  .tabBtnActive {
+    background-color: #0f172a;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+  }
+  
+  .tabBtnActive:hover {
+    background-color: #1e293b;
+    color: #ffffff;
+  }
+  
+  /* Division Group Section */
+  .divisionSection {
+    margin-bottom: 36px;
+  }
+  
+  .divisionHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  
+  .divisionTitleGroup {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .divisionAccent {
+    width: 4px;
+    height: 20px;
+    border-radius: 4px;
+  }
+  
+  .divisionTitle {
+    font-size: 17px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  
+  .divisionSubtitle {
+    font-size: 13px;
+    color: #64748b;
+    margin-left: 6px;
+  }
+  
+  .divisionCount {
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  
+  /* Modern Module Cards Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+    gap: 20px;
+  }
+  
+  .card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 22px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  }
+  
+  .card:hover {
+    border-color: #93c5fd;
+    transform: translateY(-4px);
+    box-shadow: 0 16px 30px -10px rgba(15, 23, 42, 0.1);
+  }
+  
+  .cardTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  
+  .iconWrapper {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease;
+  }
+  
+  .card:hover .iconWrapper {
+    transform: scale(1.06);
+  }
+  
+  .codePill {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 13px;
+    border-radius: 999px;
+    color: #ffffff;
+    letter-spacing: 0.2px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+  
+  .cardTitle {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 6px;
+    transition: color 0.2s;
+  }
+  
+  .card:hover .cardTitle {
+    color: #2563eb;
+  }
+  
+  .cardDesc {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.55;
+    margin-bottom: 20px;
+  }
+  
+  .cardFooter {
+    padding-top: 14px;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: #2563eb;
+  }
+  
+  .arrowCircle {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background-color: #eff6ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  
+  .card:hover .arrowCircle {
+    background-color: #2563eb;
+    color: #ffffff;
+    transform: translateX(2px);
+  }
+  
+  /* Footer */
+  .footer {
+    background-color: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    padding: 18px 28px;
+    margin-top: auto;
+  }
+  
+  .footerContent {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    color: #64748b;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
