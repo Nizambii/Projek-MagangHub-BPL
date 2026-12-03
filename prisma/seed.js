@@ -1,15 +1,23 @@
+// ============================================================================
+// FILE: prisma/seed.js
+// DESKRIPSI: Inisialisasi akun login Admin default tanpa menghapus data bisnis
+// ============================================================================
+
 const { PrismaClient } = require("@prisma/client");
 const bcrypt = require("bcryptjs");
 
 const prisma = new PrismaClient();
 
+// --- [FUNGSI UTAMA: SEED_ADMIN_USER] ---
+// Kegunaan: Membuat atau memperbarui akun admin@bpl.co.id dengan password baru
 async function main() {
-  // 1. Pastikan Akun Login Admin Tetap Ada
-  const hashedPassword = await bcrypt.hash("admin123", 10);
+  const hashedPassword = await bcrypt.hash("admin123654", 10);
 
   const admin = await prisma.user.upsert({
     where: { email: "admin@bpl.co.id" },
-    update: {},
+    update: {
+      password: hashedPassword,
+    },
     create: {
       name: "Admin BPL",
       email: "admin@bpl.co.id",
@@ -18,14 +26,7 @@ async function main() {
     },
   });
 
-  // 2. Kosongkan seluruh data sampel modul Commerce
-  await prisma.profitabilitasBulanan.deleteMany();
-  await prisma.kontrakKerja.deleteMany();
-  await prisma.salesPipeline.deleteMany();
-  await prisma.mitra.deleteMany();
-
-  console.log("Akun login aman:", admin.email);
-  console.log("Seluruh data Modul Commerce berhasil dikosongkan!");
+  console.log("Akun login berhasil diperbarui:", admin.email);
 }
 
 main()

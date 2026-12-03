@@ -1,8 +1,8 @@
 // ============================================================================
 // FILE: src/pages/CommerceKontrak.jsx
 // DESKRIPSI: Komponen halaman Kontrak Kerja (PO) pada Modul Commerce.
-//            Tampilan seragam dengan CommerceDashboard (Logo BPL IOS, Kartu KPI
-//            ber-ikon, filter kategori Commerce) & terhubung dengan Sales Pipeline.
+//            Dilengkapi default dropdown "-- Pilih --" dan auto-reset form
+//            saat pilihan Tarik Data Sales dikembalikan ke default.
 // ============================================================================
 
 'use client';
@@ -70,12 +70,13 @@ const labelKategori = {
   COMMERCE_3: 'Commerce III (Mining, Oil & Gas)',
 };
 
+// --- [STATE AWAL FORM KONTRAK (SEMUA DROPDOWN DEFAULT KOSONG / "-- Pilih --")] ---
 const INITIAL_FORM = {
   salesPipelineId: '',
   nomorPO: '',
   namaPO: '',
-  jenisKontrak: 'Proyek Baru',
-  kategoriCommerce: 'COMMERCE_1',
+  jenisKontrak: '',
+  kategoriCommerce: '',
   mitraId: '',
   tglMulai: toDateInput(),
   tglSelesai: toDateInput(),
@@ -131,16 +132,26 @@ const CommerceKontrak = () => {
   }, []);
 
   // --- [FUNGSI 2: HANDLE_TARIK_DATA_SALES] ---
-  // Kegunaan: Mengisi form kontrak otomatis (Auto-Fill) saat user memilih peluang dari modul Sales
-  // Dipanggil saat: User memilih opsi pada dropdown "Tarik Data Otomatis dari Modul Sales"
+  // Kegunaan: Mengisi form kontrak otomatis (Auto-Fill) saat user memilih peluang dari modul Sales,
+  //            dan mereset kembali kolom-kolom tersebut ke kosong jika dikembalikan ke "-- Pilih --".
+  // Dipanggil saat: User mengubah pilihan pada dropdown "Tarik Data Otomatis dari Modul Sales"
   const handleTarikDataSales = (e) => {
     const selectedId = e.target.value;
 
+    // Jika user mengembalikan dropdown ke "-- Pilih --", bersihkan semua field hasil auto-fill
     if (!selectedId) {
-      setFormData((prev) => ({ ...prev, salesPipelineId: '' }));
+      setFormData((prev) => ({
+        ...prev,
+        salesPipelineId: '',
+        namaPO: '',
+        mitraId: '',
+        kategoriCommerce: '',
+        nilaiProyek: '',
+      }));
       return;
     }
 
+    // Jika user memilih salah satu data Sales, isi field secara otomatis
     const salesTerpilih = salesSiapKontrak.find(
       (s) => s.id === parseInt(selectedId, 10)
     );
@@ -149,21 +160,22 @@ const CommerceKontrak = () => {
       setFormData((prev) => ({
         ...prev,
         salesPipelineId: salesTerpilih.id.toString(),
-        namaPO: salesTerpilih.judulPeluang || prev.namaPO,
-        kategoriCommerce: salesTerpilih.kategoriCommerce || 'COMMERCE_1',
-        nilaiProyek: salesTerpilih.estimasiNilai || 0,
-        mitraId: salesTerpilih.mitraId ? salesTerpilih.mitraId.toString() : prev.mitraId,
+        namaPO: salesTerpilih.judulPeluang || '',
+        kategoriCommerce: salesTerpilih.kategoriCommerce || '',
+        nilaiProyek: salesTerpilih.estimasiNilai || '',
+        mitraId: salesTerpilih.mitraId ? salesTerpilih.mitraId.toString() : '',
       }));
     }
   };
 
   // --- [FUNGSI 3: OPEN_ADD_MODAL] ---
-  // Kegunaan: Membuka modal form kosong untuk pembuatan kontrak baru
+  // Kegunaan: Membuka modal form dalam keadaan bersih dengan semua dropdown default "-- Pilih --"
   const openAddModal = () => {
     setEditingId(null);
     setFormData({
       ...INITIAL_FORM,
-      mitraId: daftarMitra[0]?.id ? daftarMitra[0].id.toString() : '',
+      tglMulai: toDateInput(),
+      tglSelesai: toDateInput(),
     });
     setShowModal(true);
   };
@@ -267,7 +279,7 @@ const CommerceKontrak = () => {
 
   return (
     <div className={styles.pageWrapper}>
-      {/* Top Corporate Blue Navbar (Seragam dengan CommerceDashboard) */}
+      {/* Top Corporate Blue Navbar */}
       <header className={styles.topBlueBar}>
         <button
           type="button"
@@ -364,7 +376,7 @@ const CommerceKontrak = () => {
           )}
         </div>
 
-        {/* KPI Summary Cards (Gaya Visual Seragam dengan CommerceDashboard) */}
+        {/* KPI Summary Cards */}
         <div className={styles.kpiGrid}>
           <div className={styles.kpiCard}>
             <div>
@@ -603,7 +615,7 @@ const CommerceKontrak = () => {
                     onChange={handleTarikDataSales}
                     className={styles.formSelect}
                   >
-                    <option value="">-- Input Manual (Tidak ditarik dari Sales) --</option>
+                    <option value="">-- Pilih --</option>
                     {salesSiapKontrak.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.judulPeluang} — {s.mitra?.namaMitra || 'Tanpa Mitra'} (
@@ -650,7 +662,7 @@ const CommerceKontrak = () => {
                     onChange={(e) => setFormData({ ...formData, mitraId: e.target.value })}
                     className={styles.formSelect}
                   >
-                    <option value="">-- Pilih Mitra --</option>
+                    <option value="">-- Pilih --</option>
                     {daftarMitra.map((m) => (
                       <option key={m.id} value={m.id}>
                         {m.namaMitra}
@@ -662,12 +674,14 @@ const CommerceKontrak = () => {
                 <div>
                   <label className={styles.formLabel}>Kategori Commerce *</label>
                   <select
+                    required
                     value={formData.kategoriCommerce}
                     onChange={(e) =>
                       setFormData({ ...formData, kategoriCommerce: e.target.value })
                     }
                     className={styles.formSelect}
                   >
+                    <option value="">-- Pilih --</option>
                     <option value="COMMERCE_1">{labelKategori.COMMERCE_1}</option>
                     <option value="COMMERCE_2">{labelKategori.COMMERCE_2}</option>
                     <option value="COMMERCE_3">{labelKategori.COMMERCE_3}</option>
@@ -677,12 +691,14 @@ const CommerceKontrak = () => {
                 <div>
                   <label className={styles.formLabel}>Jenis Kontrak *</label>
                   <select
+                    required
                     value={formData.jenisKontrak}
                     onChange={(e) =>
                       setFormData({ ...formData, jenisKontrak: e.target.value })
                     }
                     className={styles.formSelect}
                   >
+                    <option value="">-- Pilih --</option>
                     <option value="Proyek Baru">Proyek Baru</option>
                     <option value="Perpanjangan Kontrak">Perpanjangan Kontrak</option>
                     <option value="Pembaruan Sistem">Pembaruan Sistem</option>
