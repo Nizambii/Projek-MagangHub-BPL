@@ -1,10 +1,17 @@
+// ============================================================================
+// FILE: src/app/api/commerce/dashboard/route.js
+// DESKRIPSI: API analitik untuk halaman Commerce Dashboard.
+//            Menghitung KPI utama beserta metrik rasio & persentase nyata
+//            dari database (TAD, Mitra, Pendapatan, Margin, dan Status Kontrak).
+// ============================================================================
+
 import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
 
-const globalForPrisma = global;
-const prisma = globalForPrisma.prisma || new PrismaClient();
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
-
+// --- [FUNGSI UTAMA: GET_COMMERCE_DASHBOARD] ---
+// Kegunaan: Mengambil dan mengagregasi seluruh data KPI, Funnel, Top 5 Mitra,
+//            Ringkasan Kategori, dan Tabel Monitoring untuk Commerce Dashboard.
+// Dipanggil saat: Halaman /commerce/dashboard dibuka atau filter kategori diubah.
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -37,8 +44,10 @@ export async function GET(request) {
       include: { mitra: true },
     });
 
-    // --- KALKULASI KPI UTAMA ---
+    // --- [KALKULASI KPI UTAMA & INDIKATOR DINAMIS] ---
+    const totalKontrakAktif = kontrakList.length;
     const totalTAD = kontrakList.reduce((sum, item) => sum + item.jumlahTAD, 0);
+    const totalSemuaMitra = mitraList.length;
     const totalMitraAktif = mitraList.filter((m) => m.statusAktif).length;
     const totalPendapatan = kontrakList.reduce(
       (sum, item) => sum + item.nilaiProyek,
@@ -46,6 +55,23 @@ export async function GET(request) {
     );
     const totalMargin = kontrakList.reduce((sum, item) => sum + item.margin, 0);
 
+    // Hitung rasio & persentase nyata dari data saat ini
+    const rataRataTADPerKontrak =
+      totalKontrakAktif > 0
+        ? Number((totalTAD / totalKontrakAktif).toFixed(1))
+        : 0;
+
+    const persentaseMitraAktif =
+      totalSemuaMitra > 0
+        ? Math.round((totalMitraAktif / totalSemuaMitra) * 100)
+        : 0;
+
+    const persentaseMargin =
+      totalPendapatan > 0
+        ? Number(((totalMargin / totalPendapatan) * 100).toFixed(1))
+        : 0;
+
+    // Cek kontrak yang akan berakhir dalam 60 hari ke depan
     const now = new Date();
     const sixtyDaysLater = new Date();
     sixtyDaysLater.setDate(now.getDate() + 60);
@@ -55,7 +81,7 @@ export async function GET(request) {
       return end >= now && end <= sixtyDaysLater;
     });
 
-    // --- KALKULASI TAHAPAN FUNNEL ---
+    // --- [KALKULASI TAHAPAN FUNNEL] ---
     const funnelCounts = {
       INFO_PELUANG: pipelineList.filter((p) => p.tahapan === 'INFO_PELUANG').length,
       PENAWARAN: pipelineList.filter((p) => p.tahapan === 'PENAWARAN').length,
@@ -67,7 +93,7 @@ export async function GET(request) {
       total: pipelineList.length,
     };
 
-    // --- TOP 5 PENDAPATAN & MARGIN MITRA ---
+    // --- [TOP 5 PENDAPATAN & MARGIN MITRA] ---
     const top5Pendapatan = [...kontrakList]
       .sort((a, b) => b.nilaiProyek - a.nilaiProyek)
       .slice(0, 5)
@@ -84,7 +110,7 @@ export async function GET(request) {
         nilai: k.margin,
       }));
 
-    // --- PENDAPATAN & TAD PER KATEGORI COMMERCE (I, II, III) ---
+    // --- [PENDAPATAN & TAD PER KATEGORI COMMERCE (I, II, III)] ---
     const allKontrak = await prisma.kontrakKerja.findMany();
     const kategoriSummary = {
       COMMERCE_1: {
@@ -115,10 +141,15 @@ export async function GET(request) {
 
     return NextResponse.json({
       kpi: {
+        totalKontrakAktif,
         totalTAD,
+        rataRataTADPerKontrak,
+        totalSemuaMitra,
         totalMitraAktif,
+        persentaseMitraAktif,
         totalPendapatan,
         totalMargin,
+        persentaseMargin,
         kontrakSegeraBerakhirCount: kontrakSegeraBerakhir.length,
       },
       funnel: funnelCounts,

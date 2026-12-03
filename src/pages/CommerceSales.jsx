@@ -1,3 +1,10 @@
+// ============================================================================
+// FILE: src/pages/CommerceSales.jsx
+// DESKRIPSI: Komponen halaman Sales & Data Mitra pada Modul Commerce.
+//            Seluruh dropdown pada modal Mitra & Sales Pipeline menggunakan
+//            default "-- Pilih --" dan input teks menggunakan placeholder bersih.
+// ============================================================================
+
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -10,9 +17,11 @@ import {
   Search,
   Pencil,
   Trash2,
-  X
+  X,
 } from 'lucide-react';
 
+// --- [HELPER 1: FORMAT_TANGGAL] ---
+// Kegunaan: Mengubah format ISO Date database menjadi format tanggal Indonesia (contoh: 03 Des 2026)
 const formatTanggal = (iso) => {
   if (!iso) return '-';
   return new Date(iso).toLocaleDateString('id-ID', {
@@ -22,11 +31,15 @@ const formatTanggal = (iso) => {
   });
 };
 
+// --- [HELPER 2: TO_DATE_INPUT] ---
+// Kegunaan: Mengubah format ISO Date menjadi YYYY-MM-DD agar terbaca input type="date"
 const toDateInput = (iso) => {
   if (!iso) return new Date().toISOString().split('T')[0];
   return new Date(iso).toISOString().split('T')[0];
 };
 
+// --- [HELPER 3: FORMAT_RUPIAH] ---
+// Kegunaan: Mengubah angka nominal ke dalam format mata uang Rupiah (Rp)
 const formatRupiah = (angka) =>
   new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -34,6 +47,7 @@ const formatRupiah = (angka) =>
     maximumFractionDigits: 0,
   }).format(angka || 0);
 
+// --- [KONSTANTA LABEL TAHAPAN & KATEGORI] ---
 const labelTahapan = {
   INFO_PELUANG: 'Info Peluang',
   PENAWARAN: 'Penawaran',
@@ -53,36 +67,39 @@ const CommerceSales = () => {
   const [activeTab, setActiveTab] = useState('mitra'); // 'mitra' | 'pipeline'
   const [search, setSearch] = useState('');
 
-  // Data state
+  // --- [STATE DATA UTAMA] ---
   const [mitraList, setMitraList] = useState([]);
   const [pipelineList, setPipelineList] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Modal Mitra state
+  // --- [STATE MODAL MITRA] ---
   const [showMitraModal, setShowMitraModal] = useState(false);
   const [editingMitraId, setEditingMitraId] = useState(null);
   const [mitraForm, setMitraForm] = useState({
     namaMitra: '',
     tanggalJoin: toDateInput(),
-    divisi: 'Jakarta',
+    divisi: '',
     kota: '',
-    industri: 'Divisi Utama',
-    kategoriCommerce: 'COMMERCE_1',
+    industri: '',
+    kategoriCommerce: '',
     tglMulaiKontrak: toDateInput(),
     tglSelesaiKontrak: toDateInput(),
   });
 
-  // Modal Pipeline state
+  // --- [STATE MODAL SALES PIPELINE] ---
   const [showPipelineModal, setShowPipelineModal] = useState(false);
   const [editingPipelineId, setEditingPipelineId] = useState(null);
   const [pipelineForm, setPipelineForm] = useState({
     judulPeluang: '',
-    tahapan: 'INFO_PELUANG',
-    kategoriCommerce: 'COMMERCE_1',
+    tahapan: '',
+    kategoriCommerce: '',
     estimasiNilai: '',
     mitraId: '',
   });
 
+  // --- [FUNGSI 1: LOAD_ALL_DATA] ---
+  // Kegunaan: Memuat daftar Mitra dan daftar Sales Pipeline dari backend API secara paralel
+  // Dipanggil saat: Halaman pertama kali dibuka dan setelah proses tambah/edit/hapus data
   const loadAllData = async () => {
     setLoading(true);
     try {
@@ -105,22 +122,24 @@ const CommerceSales = () => {
     loadAllData();
   }, []);
 
-  // --- HANDLER MITRA (TAMBAH, EDIT, HAPUS) ---
+  // --- [FUNGSI 2: HANDLER MITRA (OPEN ADD, OPEN EDIT, SAVE, DELETE)] ---
+  // Kegunaan: Membuka modal tambah Mitra dalam keadaan kosong (dropdown default "-- Pilih --")
   const openAddMitra = () => {
     setEditingMitraId(null);
     setMitraForm({
       namaMitra: '',
       tanggalJoin: toDateInput(),
-      divisi: 'Jakarta',
+      divisi: '',
       kota: '',
-      industri: 'Divisi Utama',
-      kategoriCommerce: 'COMMERCE_1',
+      industri: '',
+      kategoriCommerce: '',
       tglMulaiKontrak: toDateInput(),
       tglSelesaiKontrak: toDateInput(),
     });
     setShowMitraModal(true);
   };
 
+  // Kegunaan: Membuka modal edit Mitra yang sudah terisi data mitra terpilih
   const openEditMitra = (m) => {
     setEditingMitraId(m.id);
     setMitraForm({
@@ -136,6 +155,7 @@ const CommerceSales = () => {
     setShowMitraModal(true);
   };
 
+  // Kegunaan: Menyimpan data Mitra baru (POST) atau perubahan Mitra (PUT) ke API
   const handleSaveMitra = async (e) => {
     e.preventDefault();
     const method = editingMitraId ? 'PUT' : 'POST';
@@ -156,25 +176,28 @@ const CommerceSales = () => {
     }
   };
 
+  // Kegunaan: Menghapus data Mitra setelah konfirmasi pengguna
   const handleDeleteMitra = async (id, nama) => {
     if (!confirm(`Yakin ingin menghapus mitra "${nama}"?`)) return;
     const res = await fetch(`/api/commerce/mitra?id=${id}`, { method: 'DELETE' });
     if (res.ok) loadAllData();
   };
 
-  // --- HANDLER SALES PIPELINE (TAMBAH, EDIT, HAPUS) ---
+  // --- [FUNGSI 3: HANDLER SALES PIPELINE (OPEN ADD, OPEN EDIT, SAVE, DELETE)] ---
+  // Kegunaan: Membuka modal tambah Peluang Sales kosong (semua dropdown default "-- Pilih --")
   const openAddPipeline = () => {
     setEditingPipelineId(null);
     setPipelineForm({
       judulPeluang: '',
-      tahapan: 'INFO_PELUANG',
-      kategoriCommerce: 'COMMERCE_1',
+      tahapan: '',
+      kategoriCommerce: '',
       estimasiNilai: '',
-      mitraId: mitraList[0]?.id || '',
+      mitraId: '',
     });
     setShowPipelineModal(true);
   };
 
+  // Kegunaan: Membuka modal edit Peluang Sales yang sudah terisi data peluang terpilih
   const openEditPipeline = (p) => {
     setEditingPipelineId(p.id);
     setPipelineForm({
@@ -182,11 +205,12 @@ const CommerceSales = () => {
       tahapan: p.tahapan,
       kategoriCommerce: p.kategoriCommerce,
       estimasiNilai: p.estimasiNilai,
-      mitraId: p.mitraId || '',
+      mitraId: p.mitraId ? p.mitraId.toString() : '',
     });
     setShowPipelineModal(true);
   };
 
+  // Kegunaan: Menyimpan data Peluang Sales baru (POST) atau perubahan (PUT) ke API
   const handleSavePipeline = async (e) => {
     e.preventDefault();
     const method = editingPipelineId ? 'PUT' : 'POST';
@@ -208,12 +232,14 @@ const CommerceSales = () => {
     }
   };
 
+  // Kegunaan: Menghapus data Peluang Sales setelah konfirmasi pengguna
   const handleDeletePipeline = async (id, judul) => {
     if (!confirm(`Yakin ingin menghapus peluang "${judul}"?`)) return;
     const res = await fetch(`/api/commerce/pipeline?id=${id}`, { method: 'DELETE' });
     if (res.ok) loadAllData();
   };
 
+  // --- [FILTER PENCARIAN TABEL] ---
   const filteredMitra = mitraList.filter(
     (m) =>
       m.namaMitra.toLowerCase().includes(search.toLowerCase()) ||
@@ -227,7 +253,7 @@ const CommerceSales = () => {
 
   return (
     <div className={styles.pageWrapper}>
-      {/* Top Corporate Blue Navbar */}
+      {/* Top Corporate Blue Navbar (Seragam dengan Dashboard & Kontrak Kerja) */}
       <header className={styles.topBlueBar}>
         <button
           type="button"
@@ -248,7 +274,7 @@ const CommerceSales = () => {
         </button>
 
         <div className={styles.topRight}>
-          <button type="button" className={styles.notifBtn}>
+          <button type="button" className={styles.notifBtn} title="Notifikasi">
             <Bell size={20} />
           </button>
           <div className={styles.adminInfo}>
@@ -540,12 +566,14 @@ const CommerceSales = () => {
                 <div>
                   <label className={styles.formLabel}>Kategori Commerce *</label>
                   <select
+                    required
                     value={mitraForm.kategoriCommerce}
                     onChange={(e) =>
                       setMitraForm({ ...mitraForm, kategoriCommerce: e.target.value })
                     }
                     className={styles.formSelect}
                   >
+                    <option value="">-- Pilih --</option>
                     <option value="COMMERCE_1">{labelKategori.COMMERCE_1}</option>
                     <option value="COMMERCE_2">{labelKategori.COMMERCE_2}</option>
                     <option value="COMMERCE_3">{labelKategori.COMMERCE_3}</option>
@@ -693,7 +721,7 @@ const CommerceSales = () => {
                     }
                     className={styles.formSelect}
                   >
-                    <option value="">-- Tanpa Mitra / Prospek Baru --</option>
+                    <option value="">-- Pilih --</option>
                     {mitraList.map((m) => (
                       <option key={m.id} value={m.id}>
                         {m.namaMitra}
@@ -705,12 +733,14 @@ const CommerceSales = () => {
                 <div>
                   <label className={styles.formLabel}>Tahapan Funnel *</label>
                   <select
+                    required
                     value={pipelineForm.tahapan}
                     onChange={(e) =>
                       setPipelineForm({ ...pipelineForm, tahapan: e.target.value })
                     }
                     className={styles.formSelect}
                   >
+                    <option value="">-- Pilih --</option>
                     <option value="INFO_PELUANG">Info Peluang</option>
                     <option value="PENAWARAN">Penawaran</option>
                     <option value="NEGOSIASI">Negosiasi</option>
@@ -722,6 +752,7 @@ const CommerceSales = () => {
                 <div>
                   <label className={styles.formLabel}>Kategori Commerce *</label>
                   <select
+                    required
                     value={pipelineForm.kategoriCommerce}
                     onChange={(e) =>
                       setPipelineForm({
@@ -731,6 +762,7 @@ const CommerceSales = () => {
                     }
                     className={styles.formSelect}
                   >
+                    <option value="">-- Pilih --</option>
                     <option value="COMMERCE_1">{labelKategori.COMMERCE_1}</option>
                     <option value="COMMERCE_2">{labelKategori.COMMERCE_2}</option>
                     <option value="COMMERCE_3">{labelKategori.COMMERCE_3}</option>

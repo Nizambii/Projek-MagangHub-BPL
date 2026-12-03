@@ -1,3 +1,10 @@
+// ============================================================================
+// FILE: src/pages/CommerceDashboard.jsx
+// DESKRIPSI: Komponen utama halaman Dashboard Modul Commerce.
+//            Menampilkan KPI dinamis berbasis database, grafik Funnel, Top 5 Mitra,
+//            Ringkasan Kategori Commerce, serta tabel monitoring kontrak & profit.
+// ============================================================================
+
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -14,15 +21,20 @@ import {
   MessageSquareMore,
   Clock,
   TrendingUp,
-  AlertOctagon
+  AlertOctagon,
+  CheckCircle2,
 } from 'lucide-react';
 
+// --- [HELPER 1: FORMAT_MILIAR] ---
+// Kegunaan: Mengubah nominal besar menjadi singkatan Miliar (contoh: Rp1.20 M)
 const formatMiliar = (angka) => {
   if (!angka) return 'Rp0';
   const miliar = angka / 1_000_000_000;
   return `Rp${miliar % 1 === 0 ? miliar.toFixed(0) : miliar.toFixed(2)} M`;
 };
 
+// --- [HELPER 2: FORMAT_RUPIAH] ---
+// Kegunaan: Memformat angka nominal menjadi mata uang Rupiah lengkap
 const formatRupiah = (angka) =>
   new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -30,6 +42,8 @@ const formatRupiah = (angka) =>
     maximumFractionDigits: 0,
   }).format(angka || 0);
 
+// --- [HELPER 3: FORMAT_TANGGAL] ---
+// Kegunaan: Mengubah format ISO Date menjadi tanggal lokal Indonesia
 const formatTanggal = (iso) => {
   if (!iso) return '-';
   return new Date(iso).toLocaleDateString('id-ID', {
@@ -45,6 +59,9 @@ const CommerceDashboard = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // --- [FUNGSI 1: FETCH_DASHBOARD_DATA] ---
+  // Kegunaan: Mengambil data analitik dari API /api/commerce/dashboard sesuai filter kategori
+  // Dipanggil saat: Halaman dibuka pertama kali atau saat user mengubah dropdown filter kategori
   useEffect(() => {
     const fetchDashboard = async () => {
       setLoading(true);
@@ -211,8 +228,9 @@ const CommerceDashboard = () => {
           <p style={{ padding: '40px 0', color: '#64748b' }}>Memuat data analitik Commerce...</p>
         ) : (
           <>
-            {/* 5 KPI Cards */}
+            {/* 5 KPI Cards dengan Indikator Bawah Dinamis dari Database */}
             <section className={styles.kpiGrid}>
+              {/* Kartu 1: Total TAD */}
               <div className={styles.kpiCard}>
                 <div>
                   <div className={styles.kpiTop}>
@@ -227,10 +245,11 @@ const CommerceDashboard = () => {
                   </p>
                 </div>
                 <span className={styles.kpiTrendPositive}>
-                  <TrendingUp size={14} /> 8,4%
+                  <TrendingUp size={14} /> Rata-rata {data.kpi.rataRataTADPerKontrak} org / PO
                 </span>
               </div>
 
+              {/* Kartu 2: Total Mitra Aktif */}
               <div className={styles.kpiCard}>
                 <div>
                   <div className={styles.kpiTop}>
@@ -243,10 +262,11 @@ const CommerceDashboard = () => {
                   </p>
                 </div>
                 <span className={styles.kpiTrendPositive}>
-                  <TrendingUp size={14} /> 5,4%
+                  <TrendingUp size={14} /> {data.kpi.persentaseMitraAktif}% Aktif ({data.kpi.totalMitraAktif}/{data.kpi.totalSemuaMitra})
                 </span>
               </div>
 
+              {/* Kartu 3: Total Pendapatan */}
               <div className={styles.kpiCard}>
                 <div>
                   <div className={styles.kpiTop}>
@@ -261,10 +281,11 @@ const CommerceDashboard = () => {
                   </p>
                 </div>
                 <span className={styles.kpiTrendPositive}>
-                  <TrendingUp size={14} /> 8,4%
+                  <TrendingUp size={14} /> Dari {data.kpi.totalKontrakAktif} Kontrak PO
                 </span>
               </div>
 
+              {/* Kartu 4: Total Margin */}
               <div className={styles.kpiCard}>
                 <div>
                   <div className={styles.kpiTop}>
@@ -279,10 +300,11 @@ const CommerceDashboard = () => {
                   </p>
                 </div>
                 <span className={styles.kpiTrendPositive}>
-                  <TrendingUp size={14} /> 8,4%
+                  <TrendingUp size={14} /> Rasio Margin {data.kpi.persentaseMargin}%
                 </span>
               </div>
 
+              {/* Kartu 5: Kontrak Segera Berakhir */}
               <div className={styles.kpiCard}>
                 <div>
                   <div className={styles.kpiTop}>
@@ -296,9 +318,15 @@ const CommerceDashboard = () => {
                     Kontrak yang perlu ditinjau dalam 60 hari kedepan
                   </p>
                 </div>
-                <span className={styles.kpiTrendWarning}>
-                  <AlertOctagon size={14} /> Perlu Tindakan
-                </span>
+                {data.kpi.kontrakSegeraBerakhirCount > 0 ? (
+                  <span className={styles.kpiTrendWarning}>
+                    <AlertOctagon size={14} /> Perlu Tindakan ({data.kpi.kontrakSegeraBerakhirCount} PO)
+                  </span>
+                ) : (
+                  <span className={styles.kpiTrendPositive}>
+                    <CheckCircle2 size={14} /> Semua Kontrak Aman
+                  </span>
+                )}
               </div>
             </section>
 
