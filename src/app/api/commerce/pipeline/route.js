@@ -1,11 +1,6 @@
 import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import prisma from '@/lib/prisma';
 
-const globalForPrisma = global;
-const prisma = globalForPrisma.prisma || new PrismaClient();
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
-
-// Ambil semua data Sales Pipeline beserta nama Mitranya
 export async function GET() {
   try {
     const data = await prisma.salesPipeline.findMany({
@@ -15,20 +10,37 @@ export async function GET() {
     return NextResponse.json(data);
   } catch (error) {
     console.error('GET Pipeline Error:', error);
-    return NextResponse.json({ error: 'Gagal memuat data pipeline' }, { status: 500 });
+    return NextResponse.json({ error: 'Gagal memuat data Pra PO' }, { status: 500 });
   }
 }
 
-// Tambah Peluang Sales Baru
 export async function POST(request) {
   try {
     const body = await request.json();
+    const count = await prisma.salesPipeline.count();
+    const autoDoc =
+      body.nomorDokumen ||
+      `PRA-PO/${new Date().getFullYear()}/${String(count + 1).padStart(3, '0')}`;
+
     const created = await prisma.salesPipeline.create({
       data: {
+        nomorDokumen: autoDoc,
         judulPeluang: body.judulPeluang,
-        tahapan: body.tahapan,
+        tahapan: body.tahapan || 'INFO_PELUANG',
+        statusFunnel: body.statusFunnel || 'ON_PROGRESS',
         kategoriCommerce: body.kategoriCommerce || 'COMMERCE_1',
+        layanan: body.layanan || '',
+        industri: body.industri || '',
+        namaSales: body.namaSales || '',
+        sumberInfo: body.sumberInfo || '',
+        estimasiPeriode: body.estimasiPeriode || '',
+        potensi: body.potensi || 'Tinggi',
+        progresPersen: Number(body.progresPersen) || 25,
+        tglMulai: body.tglMulai ? new Date(body.tglMulai) : null,
+        tglSelesai: body.tglSelesai ? new Date(body.tglSelesai) : null,
         estimasiNilai: Number(body.estimasiNilai) || 0,
+        penawaranJson: body.penawaranJson ? JSON.stringify(body.penawaranJson) : null,
+        deskripsiProgres: body.deskripsiProgres || '',
         mitraId: body.mitraId ? Number(body.mitraId) : null,
       },
       include: { mitra: true },
@@ -36,11 +48,10 @@ export async function POST(request) {
     return NextResponse.json(created, { status: 201 });
   } catch (error) {
     console.error('POST Pipeline Error:', error);
-    return NextResponse.json({ error: 'Gagal menambah data pipeline' }, { status: 500 });
+    return NextResponse.json({ error: 'Gagal menambah data Pra PO' }, { status: 500 });
   }
 }
 
-// Edit Peluang Sales
 export async function PUT(request) {
   try {
     const body = await request.json();
@@ -49,8 +60,18 @@ export async function PUT(request) {
       data: {
         judulPeluang: body.judulPeluang,
         tahapan: body.tahapan,
+        statusFunnel: body.statusFunnel || 'ON_PROGRESS',
         kategoriCommerce: body.kategoriCommerce,
+        layanan: body.layanan || '',
+        industri: body.industri || '',
+        namaSales: body.namaSales || '',
+        potensi: body.potensi || 'Tinggi',
+        progresPersen: Number(body.progresPersen) || 25,
+        tglMulai: body.tglMulai ? new Date(body.tglMulai) : null,
+        tglSelesai: body.tglSelesai ? new Date(body.tglSelesai) : null,
         estimasiNilai: Number(body.estimasiNilai) || 0,
+        penawaranJson: body.penawaranJson ? JSON.stringify(body.penawaranJson) : undefined,
+        deskripsiProgres: body.deskripsiProgres || '',
         mitraId: body.mitraId ? Number(body.mitraId) : null,
       },
       include: { mitra: true },
@@ -58,11 +79,10 @@ export async function PUT(request) {
     return NextResponse.json(updated);
   } catch (error) {
     console.error('PUT Pipeline Error:', error);
-    return NextResponse.json({ error: 'Gagal memperbarui data pipeline' }, { status: 500 });
+    return NextResponse.json({ error: 'Gagal memperbarui data Pra PO' }, { status: 500 });
   }
 }
 
-// Hapus Peluang Sales
 export async function DELETE(request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -71,6 +91,6 @@ export async function DELETE(request) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('DELETE Pipeline Error:', error);
-    return NextResponse.json({ error: 'Gagal menghapus data pipeline' }, { status: 500 });
+    return NextResponse.json({ error: 'Gagal menghapus data Pra PO' }, { status: 500 });
   }
 }

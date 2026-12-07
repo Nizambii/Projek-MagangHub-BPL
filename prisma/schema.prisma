@@ -12,8 +12,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// --- [MODEL 1: USER] ---
-// Kegunaan: Menyimpan akun login dan hak akses pengguna sistem
 model User {
   id        Int      @id @default(autoincrement())
   name      String
@@ -24,19 +22,28 @@ model User {
 }
 
 // ==========================================
-// MODUL COMMERCE (FSD-01 & Desain Dashboard)
+// MODUL COMMERCE (FSD-01 & Desain Figma)
 // ==========================================
 
-// --- [MODEL 2: MITRA] ---
-// Kegunaan: Master data klien / perusahaan rekanan
 model Mitra {
   id                Int                     @id @default(autoincrement())
+  nomorMitra        String?                 // Contoh: MTR-2026-001
   namaMitra         String
+  inisial           String?
   tanggalJoin       DateTime
   divisi            String                  // Contoh: Jakarta, Surabaya, Bekasi
-  kota              String                  // Contoh: Kontruksi, Teknologi Informasi, Logistik
-  industri          String                  // Contoh: Divisi Utama, Regional Barat
+  kota              String
+  provinsi          String?
+  alamat            String?
+  industri          String
   kategoriCommerce  String                  // COMMERCE_1, COMMERCE_2, COMMERCE_3
+  tipeMitra         String                  @default("MITRA") // CALON_MITRA | MITRA
+  kelengkapanData   Boolean                 @default(true)
+  statusMitra       String                  @default("AKTIF") // AKTIF | TIDAK_AKTIF | PROSPEK
+  picNama           String?
+  picJabatan        String?
+  picPhone          String?
+  picEmail          String?
   tglMulaiKontrak   DateTime
   tglSelesaiKontrak DateTime
   statusAktif       Boolean                 @default(true)
@@ -45,48 +52,61 @@ model Mitra {
   kontrakKerja      KontrakKerja[]
   salesPipelines    SalesPipeline[]
   profitabilitas    ProfitabilitasBulanan[]
+  salesKendala      SalesKendala[]
 }
 
-// --- [MODEL 3: SALES_PIPELINE] ---
-// Kegunaan: Mencatat prospek/peluang penjualan dari tahap awal hingga DATA_PO
 model SalesPipeline {
-  id               Int           @id @default(autoincrement())
-  judulPeluang     String
-  tahapan          String        // INFO_PELUANG, PENAWARAN, NEGOSIASI, MENUNGGU_PERSETUJUAN, DATA_PO
-  kategoriCommerce String        // COMMERCE_1, COMMERCE_2, COMMERCE_3
-  estimasiNilai    Float         @default(0)
-  mitraId          Int?
-  mitra            Mitra?        @relation(fields: [mitraId], references: [id], onDelete: SetNull)
-  kontrakKerja     KontrakKerja? // Relasi ke Kontrak Kerja jika deal ini sudah dikonversi jadi kontrak
-  createdAt        DateTime      @default(now())
+  id                  Int           @id @default(autoincrement())
+  nomorDokumen        String?       // Contoh: PRA-PO/2026/001
+  judulPeluang        String
+  tahapan             String        // INFO_PELUANG, PENAWARAN, NEGOSIASI, MENUNGGU_PERSETUJUAN, DATA_PO
+  statusFunnel        String        @default("ON_PROGRESS") // ON_PROGRESS | PENDING | BATAL | KENDALA
+  kategoriCommerce    String        // COMMERCE_1, COMMERCE_2, COMMERCE_3
+  layanan             String?       // Contoh: TAD Security, TAD IT, Cleaning Service
+  industri            String?
+  namaSales           String?
+  sumberInfo          String?
+  estimasiPeriode     String?
+  potensi             String?       // Tinggi | Sedang | Rendah
+  progresPersen       Int           @default(20)
+  tglMulai            DateTime?
+  tglSelesai          DateTime?
+  estimasiNilai       Float         @default(0)
+  penawaranJson       String?       // Simpan rincian item TAD, Barang, PPN, PPh 23 (JSON string)
+  deskripsiProgres    String?
+  mitraId             Int?
+  mitra               Mitra?        @relation(fields: [mitraId], references: [id], onDelete: SetNull)
+  kontrakKerja        KontrakKerja?
+  createdAt           DateTime      @default(now())
 }
 
-// --- [MODEL 4: KONTRAK_KERJA] ---
-// Kegunaan: Menyimpan data kontrak PO resmi dengan Mitra (bisa ditarik dari SalesPipeline atau input manual)
 model KontrakKerja {
   id               Int            @id @default(autoincrement())
   nomorPO          String         @unique
-  namaPO           String         // Contoh: Programmer, Designer, Tenaga Kerja Cabang Digital
-  jenisKontrak     String         // Contoh: Perpanjangan Kontrak, Proyek Baru, Pembaruan Sistem
+  nomorPKSBPL      String?
+  nomorPKSMitra    String?
+  namaPO           String
+  jenisKontrak     String
+  layanan          String?
+  namaSales        String?
   kategoriCommerce String         // COMMERCE_1, COMMERCE_2, COMMERCE_3
   tglMulai         DateTime
   tglSelesai       DateTime
-  jumlahTAD        Int            @default(0) // Jumlah Tenaga Alih Daya
-  nilaiProyek      Float          @default(0) // Revenue / Nilai Kontrak
-  biayaCOGS        Float          @default(0) // Biaya delivery & resource
-  margin           Float          @default(0) // Margin bersih
+  jumlahTAD        Int            @default(0)
+  nilaiProyek      Float          @default(0)
+  realisasiNilai   Float          @default(0)
+  biayaCOGS        Float          @default(0)
+  margin           Float          @default(0)
   mitraId          Int
   mitra            Mitra          @relation(fields: [mitraId], references: [id], onDelete: Cascade)
-  salesPipelineId  Int?           @unique // ID sumber dari tabel SalesPipeline (opsional)
+  salesPipelineId  Int?           @unique
   salesPipeline    SalesPipeline? @relation(fields: [salesPipelineId], references: [id], onDelete: SetNull)
   createdAt        DateTime       @default(now())
 }
 
-// --- [MODEL 5: PROFITABILITAS_BULANAN] ---
-// Kegunaan: Rekapitulasi pendapatan, biaya, dan margin bulanan per Mitra
 model ProfitabilitasBulanan {
   id           Int      @id @default(autoincrement())
-  bulan        String   // Januari, Februari, Maret, dst.
+  bulan        String
   tahun        Int      @default(2026)
   revenue      Float    @default(0)
   cogs         Float    @default(0)
@@ -95,4 +115,32 @@ model ProfitabilitasBulanan {
   mitraId      Int
   mitra        Mitra    @relation(fields: [mitraId], references: [id], onDelete: Cascade)
   createdAt    DateTime @default(now())
+}
+
+model Kompetitor {
+  id        Int      @id @default(autoincrement())
+  namaMitra String
+  brand     String
+  kota      String   @default("")
+  layanan   String   @default("")
+  website   String   @default("")
+  catatan   String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model SalesKendala {
+  id               Int      @id @default(autoincrement())
+  nomorPO          String?
+  judulKondisi     String
+  deskripsiKondisi String   @default("")
+  kategoriCommerce String   @default("COMMERCE_1")
+  permasalahan     String
+  lampiranCount    Int      @default(1)
+  potensi          String   @default("Sedang")
+  progresPersen    Int      @default(50)
+  keputusan        String   @default("BELUM_ADA_SOLUSI") // SUDAH_ADA_SOLUSI | BELUM_ADA_SOLUSI
+  status           String   @default("KENDALA")
+  mitraId          Int?
+  mitra            Mitra?   @relation(fields: [mitraId], references: [id], onDelete: SetNull)
+  createdAt        DateTime @default(now())
 }
