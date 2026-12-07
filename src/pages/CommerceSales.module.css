@@ -762,3 +762,196 @@
 .formFull {
   grid-column: 1 / -1;
 }
+
+/* --- [PENYESUAIAN DETAIL FIGMA: INFO PELUANG & MODAL TAMBAH MITRA BARU] --- */
+.readOnlyField {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: #64748b;
+  background-color: #e5e7eb;
+  outline: none;
+  cursor: not-allowed;
+}
+
+.dateRangeRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mitraComboRow {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+
+.mitraComboSelect {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-right: none;
+  border-radius: 10px 0 0 10px;
+  font-size: 13.5px;
+  color: #0f172a;
+  background-color: #ffffff;
+  outline: none;
+}
+
+.mitraComboBtn {
+  background-color: #0084ff;
+  color: #ffffff;
+  border: none;
+  padding: 0 18px;
+  border-radius: 0 10px 10px 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mitraComboBtn:hover {
+  background-color: #006fd6;
+}
+
+.inputWithSuffix {
+  display: flex;
+  align-items: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background-color: #ffffff;
+  padding: 0 12px;
+}
+
+.inputWithSuffix input {
+  border: none;
+  outline: none;
+  width: 100%;
+  padding: 10px 0;
+  font-size: 13.5px;
+  color: #0f172a;
+  background: transparent;
+}
+
+.suffixLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  margin-left: 8px;
+}
+
+.prefixLabel {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f172a;
+  margin-right: 8px;
+}
+
+.statusPillGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.funnelStatusBtn {
+  padding: 9px 22px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.funnelStatusBtnActive {
+  border: 1.5px solid #0084ff;
+  background-color: #f0f9ff;
+  color: #0084ff;
+}
+
+.modalCardLarge {
+  background-color: #ffffff;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 880px;
+  padding: 28px 32px;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.modalFooterSplit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.btnOutlineDanger {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #f87171;
+  background-color: #ffffff;
+  color: #ef4444;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btnOutlineDanger:hover {
+  background-color: #fef2f2;
+}
+
+.btnPrimaryFull {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  background-color: #0084ff;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btnPrimaryFull:hover {
+  background-color: #006fd6;
+}
+
+/* Warna placeholder abu-abu pudar untuk dropdown/select yang belum dipilih */
+.selectPlaceholder {
+  color: #9ca3af !important;
+}
+
+.formSelect option,
+.mitraComboSelect option {
+  color: #0f172a;
+}
+
+.formSelect option[value=""],
+.mitraComboSelect option[value=""] {
+  color: #9ca3af;
+}
+
+/* Tombol Edit Mitra di sebelah tombol Tambah pada form Info Peluang */
+.mitraEditBtn {
+  background-color: #f59e0b;
+  color: #ffffff;
+  border: none;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  border-right: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.mitraEditBtn:hover {
+  background-color: #d97706;
+}
+
