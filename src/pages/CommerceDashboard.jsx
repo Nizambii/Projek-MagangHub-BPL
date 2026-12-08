@@ -105,17 +105,54 @@ const CommerceDashboard = () => {
           onClick={() => router.push('/dashboard')}
           className={styles.brandGroup}
           title="Kembali ke Main Dashboard"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '14px',
+            background: 'transparent',
+            border: 'none',
+            padding: 0,
+            cursor: 'pointer',
+            textAlign: 'left',
+          }}
         >
           <img
-            src="/logo-bpl.png"
+            src="/single-logo-bpl.jpeg"
             alt="Logo BPL"
             style={{
               height: '44px',
-              width: 'auto',
-              objectFit: 'contain',
+              width: '44px',
+              borderRadius: '50%',
+              objectFit: 'cover',
+              backgroundColor: '#ffffff',
               display: 'block',
+              flexShrink: 0,
             }}
           />
+          <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
+            <span
+              style={{
+                color: '#ffffff',
+                fontSize: '18px',
+                fontWeight: 700,
+                letterSpacing: '0.2px',
+              }}
+            >
+              BPL Integrated System
+            </span>
+            <span
+              style={{
+                color: 'rgba(255, 255, 255, 0.88)',
+                fontSize: '10.5px',
+                fontWeight: 500,
+                letterSpacing: '2.4px',
+                marginTop: '3px',
+                textTransform: 'uppercase',
+              }}
+            >
+              BAHTERA PESAT LINTASBUANA
+            </span>
+          </div>
         </button>
 
         <div className={styles.topRight}>

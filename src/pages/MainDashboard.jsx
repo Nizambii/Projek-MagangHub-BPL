@@ -27,7 +27,6 @@ import {
 const MainDashboard = () => {
   const router = useRouter();
   const [selectedGroup, setSelectedGroup] = useState('all');
-  const [logoError, setLogoError] = useState(false);
 
   const moduleGroups = [
     {
@@ -229,23 +228,39 @@ const MainDashboard = () => {
             onClick={() => router.push('/dashboard')}
             className={styles.logoButton}
             title="Kembali ke Main Dashboard"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '14px',
+              textAlign: 'left',
+            }}
           >
-            {!logoError ? (
-              <img
-                src="/logo-bpl.png"
-                alt="Logo PT Bahtera Pesat Lintasbuana"
-                className={styles.logoImage}
-                onError={() => setLogoError(true)}
-              />
-            ) : (
-              <div className={styles.logoFallback}>
-                <div className={styles.logoMark}>BPL</div>
-                <div>
-                  <div className={styles.companyName}>PT Bahtera Pesat Lintasbuana</div>
-                  <div className={styles.systemTag}>Enterprise Workspace Portal</div>
-                </div>
+            <img
+              src="/single-logo-bpl.jpeg"
+              alt="Logo PT Bahtera Pesat Lintasbuana"
+              style={{
+                height: '44px',
+                width: '44px',
+                borderRadius: '50%',
+                objectFit: 'cover',
+                backgroundColor: '#ffffff',
+                border: '1px solid #e2e8f0',
+                display: 'block',
+                flexShrink: 0,
+              }}
+            />
+            <div>
+              <div className={styles.companyName}>BPL Integrated System</div>
+              <div
+                className={styles.systemTag}
+                style={{
+                  letterSpacing: '2.2px',
+                  textTransform: 'uppercase',
+                }}
+              >
+                BAHTERA PESAT LINTASBUANA
               </div>
-            )}
+            </div>
           </button>
 
           <div className={styles.userMenu}>
@@ -283,7 +298,7 @@ const MainDashboard = () => {
           <h2 className={styles.heroTitle}>
             Portal Sistem Informasi Terpadu
           </h2>
-    
+
           <p className={styles.heroDesc}>
             Pilih modul kerja dari kelompok Main, HRMS, atau Setting di bawah ini untuk mengelola operasional dan konfigurasi sistem perusahaan.
           </p>

@@ -1,5 +1,12 @@
 import { NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
+import * as prismaModule from '@/lib/prisma';
+import { PrismaClient } from '@prisma/client';
+
+const prisma =
+  prismaModule.prisma ||
+  prismaModule.default ||
+  globalThis.prisma ||
+  new PrismaClient();
 
 export async function GET() {
   try {
@@ -9,88 +16,130 @@ export async function GET() {
     });
     return NextResponse.json(data);
   } catch (error) {
-    console.error('GET Pipeline Error:', error);
-    return NextResponse.json({ error: 'Gagal memuat data Pra PO' }, { status: 500 });
+    console.error('GET /api/commerce/pipeline error:', error);
+    return NextResponse.json(
+      { message: 'Gagal memuat data Pra PO', error: error.message },
+      { status: 500 }
+    );
   }
 }
 
 export async function POST(request) {
   try {
     const body = await request.json();
-    const count = await prisma.salesPipeline.count();
-    const autoDoc =
+
+    const totalCount = await prisma.salesPipeline.count();
+    const generatedNomor =
       body.nomorDokumen ||
-      `PRA-PO/${new Date().getFullYear()}/${String(count + 1).padStart(3, '0')}`;
+      `PRA-PO/${new Date().getFullYear()}/${String(totalCount + 1).padStart(3, '0')}`;
+
+    const penawaranString =
+      typeof body.penawaranJson === 'string'
+        ? body.penawaranJson
+        : body.penawaranJson
+        ? JSON.stringify(body.penawaranJson)
+        : null;
 
     const created = await prisma.salesPipeline.create({
       data: {
-        nomorDokumen: autoDoc,
-        judulPeluang: body.judulPeluang,
+        nomorDokumen: generatedNomor,
+        judulPeluang: body.judulPeluang || 'Peluang Proyek Baru',
         tahapan: body.tahapan || 'INFO_PELUANG',
         statusFunnel: body.statusFunnel || 'ON_PROGRESS',
         kategoriCommerce: body.kategoriCommerce || 'COMMERCE_1',
-        layanan: body.layanan || '',
-        industri: body.industri || '',
-        namaSales: body.namaSales || '',
-        sumberInfo: body.sumberInfo || '',
-        estimasiPeriode: body.estimasiPeriode || '',
+        layanan: body.layanan || null,
+        industri: body.industri || null,
+        namaSales: body.namaSales || null,
+        sumberInfo: body.sumberInfo || null,
+        estimasiPeriode: body.estimasiPeriode || null,
         potensi: body.potensi || 'Tinggi',
         progresPersen: Number(body.progresPersen) || 25,
         tglMulai: body.tglMulai ? new Date(body.tglMulai) : null,
         tglSelesai: body.tglSelesai ? new Date(body.tglSelesai) : null,
         estimasiNilai: Number(body.estimasiNilai) || 0,
-        penawaranJson: body.penawaranJson ? JSON.stringify(body.penawaranJson) : null,
-        deskripsiProgres: body.deskripsiProgres || '',
+        penawaranJson: penawaranString,
+        deskripsiProgres: body.deskripsiProgres || null,
         mitraId: body.mitraId ? Number(body.mitraId) : null,
       },
       include: { mitra: true },
     });
+
     return NextResponse.json(created, { status: 201 });
   } catch (error) {
-    console.error('POST Pipeline Error:', error);
-    return NextResponse.json({ error: 'Gagal menambah data Pra PO' }, { status: 500 });
+    console.error('POST /api/commerce/pipeline error:', error);
+    return NextResponse.json(
+      { message: error.message || 'Gagal menyimpan data Pra PO' },
+      { status: 500 }
+    );
   }
 }
 
 export async function PUT(request) {
   try {
     const body = await request.json();
+    if (!body.id) {
+      return NextResponse.json({ message: 'ID Pra PO wajib disertakan' }, { status: 400 });
+    }
+
+    const penawaranString =
+      typeof body.penawaranJson === 'string'
+        ? body.penawaranJson
+        : body.penawaranJson
+        ? JSON.stringify(body.penawaranJson)
+        : null;
+
     const updated = await prisma.salesPipeline.update({
       where: { id: Number(body.id) },
       data: {
         judulPeluang: body.judulPeluang,
         tahapan: body.tahapan,
-        statusFunnel: body.statusFunnel || 'ON_PROGRESS',
+        statusFunnel: body.statusFunnel,
         kategoriCommerce: body.kategoriCommerce,
-        layanan: body.layanan || '',
-        industri: body.industri || '',
-        namaSales: body.namaSales || '',
-        potensi: body.potensi || 'Tinggi',
+        layanan: body.layanan || null,
+        industri: body.industri || null,
+        namaSales: body.namaSales || null,
+        sumberInfo: body.sumberInfo || null,
+        estimasiPeriode: body.estimasiPeriode || null,
+        potensi: body.potensi || null,
         progresPersen: Number(body.progresPersen) || 25,
         tglMulai: body.tglMulai ? new Date(body.tglMulai) : null,
         tglSelesai: body.tglSelesai ? new Date(body.tglSelesai) : null,
         estimasiNilai: Number(body.estimasiNilai) || 0,
-        penawaranJson: body.penawaranJson ? JSON.stringify(body.penawaranJson) : undefined,
-        deskripsiProgres: body.deskripsiProgres || '',
+        penawaranJson: penawaranString,
+        deskripsiProgres: body.deskripsiProgres || null,
         mitraId: body.mitraId ? Number(body.mitraId) : null,
       },
       include: { mitra: true },
     });
+
     return NextResponse.json(updated);
   } catch (error) {
-    console.error('PUT Pipeline Error:', error);
-    return NextResponse.json({ error: 'Gagal memperbarui data Pra PO' }, { status: 500 });
+    console.error('PUT /api/commerce/pipeline error:', error);
+    return NextResponse.json(
+      { message: error.message || 'Gagal memperbarui data Pra PO' },
+      { status: 500 }
+    );
   }
 }
 
 export async function DELETE(request) {
   try {
     const { searchParams } = new URL(request.url);
-    const id = Number(searchParams.get('id'));
-    await prisma.salesPipeline.delete({ where: { id } });
+    const id = searchParams.get('id');
+    if (!id) {
+      return NextResponse.json({ message: 'ID tidak ditemukan' }, { status: 400 });
+    }
+
+    await prisma.salesPipeline.delete({
+      where: { id: Number(id) },
+    });
+
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('DELETE Pipeline Error:', error);
-    return NextResponse.json({ error: 'Gagal menghapus data Pra PO' }, { status: 500 });
+    console.error('DELETE /api/commerce/pipeline error:', error);
+    return NextResponse.json(
+      { message: error.message || 'Gagal menghapus data Pra PO' },
+      { status: 500 }
+    );
   }
 }

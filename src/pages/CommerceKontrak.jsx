@@ -28,7 +28,6 @@ import {
 } from 'lucide-react';
 
 // --- [HELPER 1: FORMAT_TANGGAL] ---
-// Kegunaan: Mengubah format ISO Date menjadi format tanggal Indonesia (contoh: 02 Des 2026)
 const formatTanggal = (iso) => {
   if (!iso) return '-';
   return new Date(iso).toLocaleDateString('id-ID', {
@@ -39,14 +38,12 @@ const formatTanggal = (iso) => {
 };
 
 // --- [HELPER 2: TO_DATE_INPUT] ---
-// Kegunaan: Mengubah ISO Date menjadi format YYYY-MM-DD untuk input type="date"
 const toDateInput = (iso) => {
   if (!iso) return new Date().toISOString().split('T')[0];
   return new Date(iso).toISOString().split('T')[0];
 };
 
 // --- [HELPER 3: FORMAT_RUPIAH] ---
-// Kegunaan: Memformat angka nominal ke dalam mata uang Rupiah (Rp)
 const formatRupiah = (angka) =>
   new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -55,7 +52,6 @@ const formatRupiah = (angka) =>
   }).format(angka || 0);
 
 // --- [HELPER 4: CEK_SEGERA_BERAKHIR] ---
-// Kegunaan: Mengecek apakah tanggal selesai kontrak berada dalam rentang 60 hari ke depan
 const isSegeraBerakhir = (tglSelesai) => {
   if (!tglSelesai) return false;
   const sekarang = new Date();
@@ -70,7 +66,7 @@ const labelKategori = {
   COMMERCE_3: 'Commerce III (Mining, Oil & Gas)',
 };
 
-// --- [STATE AWAL FORM KONTRAK (SEMUA DROPDOWN DEFAULT KOSONG / "-- Pilih --")] ---
+// --- [STATE AWAL FORM KONTRAK] ---
 const INITIAL_FORM = {
   salesPipelineId: '',
   nomorPO: '',
@@ -105,8 +101,6 @@ const CommerceKontrak = () => {
   const [formData, setFormData] = useState(INITIAL_FORM);
 
   // --- [FUNGSI 1: LOAD_ALL_DATA] ---
-  // Kegunaan: Mengambil daftar Kontrak Kerja, data Sales (DATA_PO), dan Mitra aktif dari backend API
-  // Dipanggil saat: Halaman pertama kali dibuka dan setelah simpan/ubah/hapus data
   const loadAllData = async () => {
     setLoading(true);
     try {
@@ -132,13 +126,9 @@ const CommerceKontrak = () => {
   }, []);
 
   // --- [FUNGSI 2: HANDLE_TARIK_DATA_SALES] ---
-  // Kegunaan: Mengisi form kontrak otomatis (Auto-Fill) saat user memilih peluang dari modul Sales,
-  //            dan mereset kembali kolom-kolom tersebut ke kosong jika dikembalikan ke "-- Pilih --".
-  // Dipanggil saat: User mengubah pilihan pada dropdown "Tarik Data Otomatis dari Modul Sales"
   const handleTarikDataSales = (e) => {
     const selectedId = e.target.value;
 
-    // Jika user mengembalikan dropdown ke "-- Pilih --", bersihkan semua field hasil auto-fill
     if (!selectedId) {
       setFormData((prev) => ({
         ...prev,
@@ -151,7 +141,6 @@ const CommerceKontrak = () => {
       return;
     }
 
-    // Jika user memilih salah satu data Sales, isi field secara otomatis
     const salesTerpilih = salesSiapKontrak.find(
       (s) => s.id === parseInt(selectedId, 10)
     );
@@ -169,7 +158,6 @@ const CommerceKontrak = () => {
   };
 
   // --- [FUNGSI 3: OPEN_ADD_MODAL] ---
-  // Kegunaan: Membuka modal form dalam keadaan bersih dengan semua dropdown default "-- Pilih --"
   const openAddModal = () => {
     setEditingId(null);
     setFormData({
@@ -181,7 +169,6 @@ const CommerceKontrak = () => {
   };
 
   // --- [FUNGSI 4: OPEN_EDIT_MODAL] ---
-  // Kegunaan: Membuka modal form dengan data kontrak yang sudah terisi untuk diedit
   const openEditModal = (k) => {
     setEditingId(k.id);
     setFormData({
@@ -201,7 +188,6 @@ const CommerceKontrak = () => {
   };
 
   // --- [FUNGSI 5: HANDLE_SAVE_KONTRAK] ---
-  // Kegunaan: Mengirim data kontrak baru (POST) atau perubahan kontrak (PUT) ke API
   const handleSaveKontrak = async (e) => {
     e.preventDefault();
     setSubmitting(true);
@@ -235,7 +221,6 @@ const CommerceKontrak = () => {
   };
 
   // --- [FUNGSI 6: HANDLE_DELETE_KONTRAK] ---
-  // Kegunaan: Menghapus kontrak kerja setelah konfirmasi user
   const handleDeleteKontrak = async (id, nomorPO) => {
     if (!confirm(`Yakin ingin menghapus Kontrak PO "${nomorPO}"?`)) return;
 
@@ -286,17 +271,54 @@ const CommerceKontrak = () => {
           onClick={() => router.push('/dashboard')}
           className={styles.brandGroup}
           title="Kembali ke Main Dashboard"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '14px',
+            background: 'transparent',
+            border: 'none',
+            padding: 0,
+            cursor: 'pointer',
+            textAlign: 'left',
+          }}
         >
           <img
-            src="/logo-bpl.png"
+            src="/single-logo-bpl.jpeg"
             alt="Logo BPL"
             style={{
               height: '44px',
-              width: 'auto',
-              objectFit: 'contain',
+              width: '44px',
+              borderRadius: '50%',
+              objectFit: 'cover',
+              backgroundColor: '#ffffff',
               display: 'block',
+              flexShrink: 0,
             }}
           />
+          <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
+            <span
+              style={{
+                color: '#ffffff',
+                fontSize: '18px',
+                fontWeight: 700,
+                letterSpacing: '0.2px',
+              }}
+            >
+              BPL Integrated System
+            </span>
+            <span
+              style={{
+                color: 'rgba(255, 255, 255, 0.88)',
+                fontSize: '10.5px',
+                fontWeight: 500,
+                letterSpacing: '2.4px',
+                marginTop: '3px',
+                textTransform: 'uppercase',
+              }}
+            >
+              BAHTERA PESAT LINTASBUANA
+            </span>
+          </div>
         </button>
 
         <div className={styles.topRight}>
