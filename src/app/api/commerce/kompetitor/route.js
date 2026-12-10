@@ -32,8 +32,8 @@ export async function POST(request) {
         brand: body.brand,
         kota: body.kota || '',
         layanan: body.layanan || '',
-        website: body.website || null,
-        catatan: body.catatan || null,
+        website: body.website || '',
+        catatan: body.catatan || '',
       },
     });
     return NextResponse.json(created, { status: 201 });
@@ -60,8 +60,8 @@ export async function PUT(request) {
         brand: body.brand,
         kota: body.kota || '',
         layanan: body.layanan || '',
-        website: body.website || null,
-        catatan: body.catatan || null,
+        website: body.website || '',
+        catatan: body.catatan || '',
       },
     });
     return NextResponse.json(updated);

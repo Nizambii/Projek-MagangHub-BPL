@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from './CommerceSales.module.css';
-import WILAYAH_INDONESIA from '../data/wilayahIndonesia.json';
+import ModalMitra from '../components/ModalMitra';
 import {
   Bell,
   ArrowLeft,
@@ -20,8 +20,6 @@ import {
   CheckCircle2,
   AlertTriangle,
 } from 'lucide-react';
-
-const DAFTAR_PROVINSI = Object.keys(WILAYAH_INDONESIA);
 
 const formatTanggal = (iso) => {
   if (!iso) return '-';
@@ -62,21 +60,6 @@ const buatInisial = (nama = '') => {
     .slice(0, 5);
 };
 
-const pisahJenisDanNama = (namaLengkap = '') => {
-  const match = namaLengkap.match(/^(PT|CV|BUMN|Koperasi)\.?\s+(.+)$/i);
-  if (match) {
-    return { jenis: match[1].toUpperCase(), nama: match[2].trim() };
-  }
-  return { jenis: '', nama: namaLengkap };
-};
-
-const normalisasiNamaPerusahaan = (nama = '') =>
-  nama
-    .toLowerCase()
-    .replace(/\./g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-
 const labelKategori = {
   COMMERCE_1: 'Commerce I (Banking, Finance & Insurance)',
   COMMERCE_2: 'Commerce II (Telco, IT Network & Media)',
@@ -90,22 +73,6 @@ const FEATURE_ITEMS = [
   { key: 'kompetitor', label: 'Data Kompetitor' },
   { key: 'kendala', label: 'Riwayat Sales' },
 ];
-
-const EMPTY_MITRA_MODAL = {
-  jenisPerusahaan: '',
-  namaMitra: '',
-  skalaUsaha: '',
-  alamat: '',
-  provinsi: '',
-  kota: '',
-  email: '',
-  noNpwp: '',
-  pic: '',
-  nomorHandphone: '',
-  jabatan: '',
-  tipeMitra: 'MITRA',
-  statusMitra: 'AKTIF',
-};
 
 const createEmptyTadRow = (wilayah = '', jumlah = 0, durasi = 0) => ({
   posisi: '',
@@ -171,6 +138,8 @@ const CommerceSales = () => {
     alamat: '',
     provinsi: '',
     kota: '',
+    kecamatan: '',
+    kelurahan: '',
     judulPeluang: '',
     insentifInfo: '',
     layanan: '',
@@ -190,9 +159,7 @@ const CommerceSales = () => {
 
   // --- MODAL TAMBAH / EDIT MITRA BARU ---
   const [showQuickMitraModal, setShowQuickMitraModal] = useState(false);
-  const [editingMitraId, setEditingMitraId] = useState(null);
-  const [quickMitraForm, setQuickMitraForm] = useState(EMPTY_MITRA_MODAL);
-  const [mitraDuplicateError, setMitraDuplicateError] = useState('');
+  const [editingMitraObj, setEditingMitraObj] = useState(null);
 
   // Step 2: Penawaran States
   const [tadRows, setTadRows] = useState([createEmptyTadRow()]);
@@ -240,7 +207,6 @@ const CommerceSales = () => {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [showPraPoForm]);
 
-  // --- HELPER INTERCEPT NAVIGASI SAAT FORM PRA-PO TERBUKA ---
   const requestNavigateOrAction = (actionFn) => {
     if (showPraPoForm) {
       setPendingLeaveAction(() => actionFn);
@@ -339,6 +305,8 @@ const CommerceSales = () => {
         alamat: '',
         provinsi: '',
         kota: '',
+        kecamatan: '',
+        kelurahan: '',
       }));
       return;
     }
@@ -350,6 +318,8 @@ const CommerceSales = () => {
       alamat: m.alamat || `${m.divisi || ''}, ${m.kota || ''}`.replace(/^,\s*/, ''),
       provinsi: m.provinsi || m.divisi || '',
       kota: m.kota || '',
+      kecamatan: m.kecamatan || '',
+      kelurahan: m.kelurahan || '',
       ...(ikutiFlag
         ? {
             picNama: m.picNama || '',
@@ -368,63 +338,42 @@ const CommerceSales = () => {
     }
   };
 
-  // --- CEK DUPLIKAT NAMA PERUSAHAAN ---
-  const cekPerusahaanSudahTerdaftar = (jenis, namaInput, excludeId = null) => {
-    const cleanInput = namaInput.trim();
-    if (!cleanInput) return null;
-
-    const prefix = jenis || 'PT';
-    const kandidatLengkap = normalisasiNamaPerusahaan(`${prefix} ${cleanInput}`);
-    const kandidatTanpaPrefix = normalisasiNamaPerusahaan(cleanInput);
-
-    return mitraList.find((m) => {
-      if (excludeId && String(m.id) === String(excludeId)) return false;
-      const existingFull = normalisasiNamaPerusahaan(m.namaMitra || '');
-      const existingNoPrefix = normalisasiNamaPerusahaan(
-        pisahJenisDanNama(m.namaMitra || '').nama
-      );
-      return (
-        existingFull === kandidatLengkap ||
-        existingNoPrefix === kandidatTanpaPrefix
-      );
-    });
-  };
-
-  // --- BUKA MODAL TAMBAH MITRA BARU ---
   const openAddMitraModal = () => {
-    setEditingMitraId(null);
-    setMitraDuplicateError('');
-    setQuickMitraForm(EMPTY_MITRA_MODAL);
+    setEditingMitraObj(null);
     setShowQuickMitraModal(true);
   };
 
-  // --- BUKA MODAL EDIT MITRA (TERISI LENGKAP DARI DATABASE) ---
   const openEditMitraModal = (mitraObj) => {
     if (!mitraObj) return;
-    const { jenis, nama } = pisahJenisDanNama(mitraObj.namaMitra || '');
-    const isSameInForm = String(mitraObj.id) === String(praPoForm.mitraId);
-
-    setEditingMitraId(mitraObj.id);
-    setMitraDuplicateError('');
-    setQuickMitraForm({
-      jenisPerusahaan: jenis,
-      namaMitra: nama,
-      skalaUsaha: ['Besar', 'Menengah', 'Kecil'].includes(mitraObj.industri) ? mitraObj.industri : '',
-      alamat: mitraObj.alamat || '',
-      provinsi: mitraObj.provinsi || mitraObj.divisi || '',
-      kota: mitraObj.kota || '',
-      email: mitraObj.picEmail || (isSameInForm ? praPoForm.picEmail : ''),
-      noNpwp: mitraObj.noNpwp || '',
-      pic: mitraObj.picNama || (isSameInForm ? praPoForm.picNama : ''),
-      nomorHandphone: mitraObj.picPhone || (isSameInForm ? praPoForm.picPhone : ''),
-      jabatan: mitraObj.picJabatan || (isSameInForm ? praPoForm.picJabatan : ''),
-      tipeMitra: mitraObj.tipeMitra || 'MITRA',
-      statusMitra: mitraObj.statusMitra || 'AKTIF',
-    });
+    setEditingMitraObj(mitraObj);
     setShowQuickMitraModal(true);
   };
 
-  // --- HAPUS MITRA ---
+  const handleMitraSaved = (fullMitraObj, isEdit) => {
+    setMitraList((prev) =>
+      isEdit
+        ? prev.map((m) => (String(m.id) === String(fullMitraObj.id) ? fullMitraObj : m))
+        : [fullMitraObj, ...prev]
+    );
+
+    if (showPraPoForm) {
+      setPraPoForm((prev) => ({
+        ...prev,
+        mitraId: String(fullMitraObj.id),
+        inisial: fullMitraObj.inisial || buatInisial(fullMitraObj.namaMitra),
+        alamat: fullMitraObj.alamat || '',
+        provinsi: fullMitraObj.provinsi || '',
+        kota: fullMitraObj.kota || '',
+        kecamatan: fullMitraObj.kecamatan || '',
+        kelurahan: fullMitraObj.kelurahan || '',
+        picNama: fullMitraObj.picNama || '',
+        picJabatan: fullMitraObj.picJabatan || '',
+        picPhone: fullMitraObj.picPhone || '',
+        picEmail: fullMitraObj.picEmail || '',
+      }));
+    }
+  };
+
   const handleDeleteMitra = async (mitraObj) => {
     if (!mitraObj) return;
     if (!confirm(`Yakin ingin menghapus mitra "${mitraObj.namaMitra}"?`)) return;
@@ -443,6 +392,8 @@ const CommerceSales = () => {
           alamat: '',
           provinsi: '',
           kota: '',
+          kecamatan: '',
+          kelurahan: '',
           picNama: '',
           picJabatan: '',
           picPhone: '',
@@ -451,93 +402,6 @@ const CommerceSales = () => {
       }
     } else {
       alert('Gagal menghapus mitra. Pastikan mitra tidak sedang terikat kontrak/PO aktif.');
-    }
-  };
-
-  // --- SIMPAN TAMBAH / EDIT MITRA KE DATABASE (LENGKAP SEMUA FIELD) ---
-  const handleSaveQuickMitra = async (e) => {
-    e.preventDefault();
-    const isEdit = Boolean(editingMitraId);
-
-    const duplikat = cekPerusahaanSudahTerdaftar(
-      quickMitraForm.jenisPerusahaan,
-      quickMitraForm.namaMitra,
-      editingMitraId
-    );
-
-    if (duplikat) {
-      const pesan = `Perusahaan "${duplikat.namaMitra}" sudah terdaftar! Tidak dapat menambahkan data ganda.`;
-      setMitraDuplicateError(pesan);
-      alert(pesan);
-      return;
-    }
-
-    const prefixJenis = quickMitraForm.jenisPerusahaan || 'PT';
-    const namaLengkap = `${prefixJenis} ${quickMitraForm.namaMitra.trim()}`.trim();
-    const inisialBaru = buatInisial(namaLengkap);
-
-    const payload = {
-      ...(isEdit ? { id: editingMitraId } : {}),
-      namaMitra: namaLengkap,
-      inisial: inisialBaru,
-      tanggalJoin: toDateInput(),
-      divisi: quickMitraForm.provinsi || 'DKI Jakarta',
-      provinsi: quickMitraForm.provinsi || 'DKI Jakarta',
-      kota: quickMitraForm.kota || 'Kota Jakarta Selatan',
-      alamat: quickMitraForm.alamat || '',
-      noNpwp: quickMitraForm.noNpwp || '',
-      picNama: quickMitraForm.pic || '',
-      picJabatan: quickMitraForm.jabatan || '',
-      picPhone: quickMitraForm.nomorHandphone || '',
-      picEmail: quickMitraForm.email || '',
-      industri: quickMitraForm.skalaUsaha || 'Besar',
-      kategoriCommerce: praPoForm.kategoriCommerce || 'COMMERCE_1',
-      tipeMitra: quickMitraForm.tipeMitra || 'MITRA',
-      statusMitra: quickMitraForm.statusMitra || 'AKTIF',
-      tglMulaiKontrak: praPoForm.tglMulai || toDateInput(),
-      tglSelesaiKontrak: praPoForm.tglSelesai || toDateInput(),
-    };
-
-    const res = await fetch('/api/commerce/mitra', {
-      method: isEdit ? 'PUT' : 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-
-    if (res.ok) {
-      const savedMitra = await res.json();
-      const fullMitraObj = {
-        ...payload,
-        ...savedMitra,
-      };
-
-      setMitraList((prev) =>
-        isEdit
-          ? prev.map((m) => (String(m.id) === String(savedMitra.id) ? fullMitraObj : m))
-          : [fullMitraObj, ...prev]
-      );
-
-      if (showPraPoForm) {
-        setPraPoForm((prev) => ({
-          ...prev,
-          mitraId: String(savedMitra.id),
-          inisial: inisialBaru,
-          alamat: fullMitraObj.alamat || '',
-          provinsi: fullMitraObj.provinsi || '',
-          kota: fullMitraObj.kota || '',
-          picNama: fullMitraObj.picNama || '',
-          picJabatan: fullMitraObj.picJabatan || '',
-          picPhone: fullMitraObj.picPhone || '',
-          picEmail: fullMitraObj.picEmail || '',
-        }));
-      }
-
-      setShowQuickMitraModal(false);
-      setEditingMitraId(null);
-      setMitraDuplicateError('');
-    } else {
-      const errJson = await res.json().catch(() => ({}));
-      alert(`Gagal menyimpan data mitra: ${errJson.message || res.statusText}`);
     }
   };
 
@@ -576,6 +440,8 @@ const CommerceSales = () => {
       alamat: '',
       provinsi: '',
       kota: '',
+      kecamatan: '',
+      kelurahan: '',
       judulPeluang: '',
       insentifInfo: '',
       layanan: '',
@@ -639,6 +505,8 @@ const CommerceSales = () => {
       alamat: mitraObj?.alamat || mitraObj?.divisi || '',
       provinsi: mitraObj?.provinsi || mitraObj?.divisi || '',
       kota: mitraObj?.kota || '',
+      kecamatan: mitraObj?.kecamatan || '',
+      kelurahan: mitraObj?.kelurahan || '',
       judulPeluang: p.judulPeluang || '',
       insentifInfo: parsedPenawaran?.insentifInfo || '',
       layanan: p.layanan || '',
@@ -868,9 +736,6 @@ const CommerceSales = () => {
 
   const selectedMitraObj = mitraList.find((m) => String(m.id) === String(praPoForm.mitraId));
   const hasSelectedMitra = Boolean(praPoForm.mitraId && String(praPoForm.mitraId).trim() !== '');
-  const daftarKotaByProvinsi = quickMitraForm.provinsi
-    ? WILAYAH_INDONESIA[quickMitraForm.provinsi] || []
-    : [];
 
   return (
     <div className={styles.pageWrapper}>
@@ -905,14 +770,7 @@ const CommerceSales = () => {
             }}
           />
           <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
-            <span
-              style={{
-                color: '#ffffff',
-                fontSize: '18px',
-                fontWeight: 700,
-                letterSpacing: '0.2px',
-              }}
-            >
+            <span style={{ color: '#ffffff', fontSize: '18px', fontWeight: 700, letterSpacing: '0.2px' }}>
               BPL Integrated System
             </span>
             <span
@@ -995,9 +853,7 @@ const CommerceSales = () => {
 
       {/* Main Content */}
       <main className={styles.container} style={{ paddingBottom: '92px' }}>
-        {/* =================================================================
-            FITUR 1A: TABEL DATA PRA PO
-           ================================================================= */}
+        {/* FITUR 1A: TABEL DATA PRA PO */}
         {activeFeature === 'prapo' && !showPraPoForm && (
           <>
             <div className={styles.pageTopRow}>
@@ -1125,12 +981,9 @@ const CommerceSales = () => {
           </>
         )}
 
-        {/* =================================================================
-            FITUR 1B: FORM INFO PELUANG & PENAWARAN
-           ================================================================= */}
+        {/* FITUR 1B: FORM INFO PELUANG & PENAWARAN */}
         {activeFeature === 'prapo' && showPraPoForm && (
           <div className={styles.stepFormContainer}>
-            {/* Header Info Peluang */}
             <div className={styles.stepHeaderBar}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                 <button
@@ -1190,7 +1043,6 @@ const CommerceSales = () => {
 
             {praPoStep === 1 ? (
               <>
-                {/* Baris 1 & 2: Nomor Dokumen, Rentang Tanggal, Durasi, Commerce, Funnel */}
                 <div className={styles.formGrid3} style={{ marginBottom: '22px' }}>
                   <div>
                     <label className={styles.formLabel}>Nomor Dokumen Pra PO</label>
@@ -1325,7 +1177,6 @@ const CommerceSales = () => {
                               type="button"
                               onClick={() => openEditMitraModal(selectedMitraObj)}
                               className={styles.mitraEditBtn}
-                              title="Edit informasi mitra yang dipilih"
                             >
                               Edit
                             </button>
@@ -1333,7 +1184,6 @@ const CommerceSales = () => {
                               type="button"
                               onClick={() => handleDeleteMitra(selectedMitraObj)}
                               className={styles.mitraDeleteBtn}
-                              title="Hapus mitra yang dipilih"
                             >
                               Hapus
                             </button>
@@ -1425,11 +1275,31 @@ const CommerceSales = () => {
                     </div>
 
                     <div>
-                      <label className={styles.formLabel}>Kota</label>
+                      <label className={styles.formLabel}>Kota / Kabupaten</label>
                       <input
                         type="text"
                         readOnly
                         value={praPoForm.kota || 'Otomatis Tersedia'}
+                        className={styles.readOnlyField}
+                      />
+                    </div>
+
+                    <div>
+                      <label className={styles.formLabel}>Kecamatan</label>
+                      <input
+                        type="text"
+                        readOnly
+                        value={praPoForm.kecamatan || 'Otomatis Tersedia'}
+                        className={styles.readOnlyField}
+                      />
+                    </div>
+
+                    <div>
+                      <label className={styles.formLabel}>Kelurahan / Desa</label>
+                      <input
+                        type="text"
+                        readOnly
+                        value={praPoForm.kelurahan || 'Otomatis Tersedia'}
                         className={styles.readOnlyField}
                       />
                     </div>
@@ -1820,7 +1690,6 @@ const CommerceSales = () => {
                   </div>
                 </div>
 
-                {/* Kebutuhan Barang */}
                 <div className={styles.subSectionBox}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
                     <div className={styles.subSectionTitle} style={{ marginBottom: 0 }}>
@@ -2000,9 +1869,7 @@ const CommerceSales = () => {
           </div>
         )}
 
-        {/* =================================================================
-            FITUR 2: LIST PROJECT
-           ================================================================= */}
+        {/* FITUR 2: LIST PROJECT */}
         {activeFeature === 'project' && (
           <>
             <div className={styles.pageTopRow}>
@@ -2130,9 +1997,7 @@ const CommerceSales = () => {
           </>
         )}
 
-        {/* =================================================================
-            FITUR 3: DATA MITRA
-           ================================================================= */}
+        {/* FITUR 3: DATA MITRA */}
         {activeFeature === 'mitra' && (
           <>
             <div className={styles.pageTopRow}>
@@ -2151,7 +2016,7 @@ const CommerceSales = () => {
                     <Search size={16} color="#64748b" />
                     <input
                       type="text"
-                      placeholder="Cari nama mitra, kota, atau industri..."
+                      placeholder="Cari nama mitra, kota, kecamatan, atau industri..."
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       className={styles.searchInput}
@@ -2165,12 +2030,15 @@ const CommerceSales = () => {
                     onClick={() =>
                       exportCSV(
                         'data-mitra-boss.csv',
-                        ['No', 'Nomor Mitra', 'Nama Mitra', 'Kota', 'Industri', 'Status'],
+                        ['No', 'Nomor Mitra', 'Nama Mitra', 'Provinsi', 'Kota', 'Kecamatan', 'Kelurahan', 'Industri', 'Status'],
                         mitraList.map((m, i) => [
                           i + 1,
                           m.nomorMitra || `MTR-${m.id}`,
                           m.namaMitra,
+                          m.provinsi,
                           m.kota,
+                          m.kecamatan,
+                          m.kelurahan,
                           m.industri,
                           m.statusMitra || 'AKTIF',
                         ])
@@ -2200,7 +2068,7 @@ const CommerceSales = () => {
                       <th>Nomor Mitra</th>
                       <th>Tanggal Join</th>
                       <th>Mitra</th>
-                      <th>Kota</th>
+                      <th>Kota / Wilayah</th>
                       <th>Industri</th>
                       <th>Tipe Mitra</th>
                       <th>Kelengkapan Data</th>
@@ -2213,7 +2081,8 @@ const CommerceSales = () => {
                       .filter(
                         (m) =>
                           (m.namaMitra || '').toLowerCase().includes(search.toLowerCase()) ||
-                          (m.kota || '').toLowerCase().includes(search.toLowerCase())
+                          (m.kota || '').toLowerCase().includes(search.toLowerCase()) ||
+                          (m.kecamatan || '').toLowerCase().includes(search.toLowerCase())
                       )
                       .map((m, idx) => (
                         <tr key={m.id}>
@@ -2225,7 +2094,14 @@ const CommerceSales = () => {
                           <td className={styles.textLeft} style={{ fontWeight: 600 }}>
                             {m.namaMitra}
                           </td>
-                          <td>{m.kota}</td>
+                          <td className={styles.textLeft}>
+                            <div>{m.kota}</div>
+                            {(m.kecamatan || m.kelurahan) && (
+                              <div style={{ fontSize: '11px', color: '#64748b' }}>
+                                {[m.kelurahan, m.kecamatan].filter(Boolean).join(', ')}
+                              </div>
+                            )}
+                          </td>
                           <td>{m.industri}</td>
                           <td>{m.tipeMitra === 'CALON_MITRA' ? 'Calon Mitra' : 'Mitra'}</td>
                           <td>
@@ -2269,9 +2145,7 @@ const CommerceSales = () => {
           </>
         )}
 
-        {/* =================================================================
-            FITUR 4: DATA KOMPETITOR
-           ================================================================= */}
+        {/* FITUR 4: DATA KOMPETITOR */}
         {activeFeature === 'kompetitor' && (
           <>
             <div className={styles.pageTopRow}>
@@ -2401,9 +2275,7 @@ const CommerceSales = () => {
           </>
         )}
 
-        {/* =================================================================
-            FITUR 5: RIWAYAT SALES / SALES KENDALA
-           ================================================================= */}
+        {/* FITUR 5: RIWAYAT SALES / SALES KENDALA */}
         {activeFeature === 'kendala' && (
           <>
             <div className={styles.pageTopRow}>
@@ -2561,9 +2433,7 @@ const CommerceSales = () => {
         </button>
       </div>
 
-      {/* =====================================================================
-          MODAL PERINGATAN SAAT KELUAR DARI FORM TAMBAH/EDIT PRA-PO
-         ===================================================================== */}
+      {/* MODAL PERINGATAN SAAT KELUAR DARI FORM TAMBAH/EDIT PRA-PO */}
       {pendingLeaveAction && (
         <div className={styles.modalOverlay} style={{ zIndex: 9999 }}>
           <div className={styles.modalCard} style={{ maxWidth: '430px', textAlign: 'center' }}>
@@ -2617,288 +2487,20 @@ const CommerceSales = () => {
         </div>
       )}
 
-      {/* =====================================================================
-          MODAL TAMBAH / EDIT MITRA (38 PROVINSI + KOTA DEPENDENT DROPDOWN)
-         ===================================================================== */}
-      {showQuickMitraModal && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modalCardLarge}>
-            <div style={{ marginBottom: '20px' }}>
-              <h3 className={styles.modalTitle} style={{ fontSize: '20px' }}>
-                {editingMitraId ? 'Edit Data Mitra' : 'Tambah Mitra Baru'}
-              </h3>
-              <p style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>
-                {editingMitraId
-                  ? 'Perbarui informasi mitra jika terdapat kesalahan pengisian'
-                  : 'Masukkan informasi mitra baru'}
-              </p>
-            </div>
-
-            <form onSubmit={handleSaveQuickMitra}>
-              <div className={styles.formGrid3}>
-                <div>
-                  <label className={styles.formLabel}>
-                    Jenis Perusahaan <span style={{ color: '#ef4444' }}>*</span>
-                  </label>
-                  <select
-                    required
-                    value={quickMitraForm.jenisPerusahaan}
-                    onChange={(e) => {
-                      const nextJenis = e.target.value;
-                      setQuickMitraForm({ ...quickMitraForm, jenisPerusahaan: nextJenis });
-                      const dup = cekPerusahaanSudahTerdaftar(
-                        nextJenis,
-                        quickMitraForm.namaMitra,
-                        editingMitraId
-                      );
-                      setMitraDuplicateError(
-                        dup ? `Perusahaan "${dup.namaMitra}" sudah terdaftar!` : ''
-                      );
-                    }}
-                    className={`${styles.formSelect} ${!quickMitraForm.jenisPerusahaan ? styles.selectPlaceholder : ''}`}
-                  >
-                    <option value="" disabled>Pilih Jenis Perusahaan</option>
-                    <option value="PT">PT (Perseroan Terbatas)</option>
-                    <option value="CV">CV (Commanditaire Vennootschap)</option>
-                    <option value="BUMN">BUMN / BUMD</option>
-                    <option value="Koperasi">Koperasi / Yayasan</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className={styles.formLabel}>
-                    Nama Mitra <span style={{ color: '#ef4444' }}>*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Masukkan Nama Mitra"
-                    value={quickMitraForm.namaMitra}
-                    onChange={(e) => {
-                      const nextNama = e.target.value;
-                      setQuickMitraForm({ ...quickMitraForm, namaMitra: nextNama });
-                      const dup = cekPerusahaanSudahTerdaftar(
-                        quickMitraForm.jenisPerusahaan,
-                        nextNama,
-                        editingMitraId
-                      );
-                      setMitraDuplicateError(
-                        dup ? `Perusahaan "${dup.namaMitra}" sudah terdaftar!` : ''
-                      );
-                    }}
-                    className={styles.formInput}
-                    style={mitraDuplicateError ? { borderColor: '#ef4444' } : undefined}
-                  />
-                  {mitraDuplicateError && (
-                    <div
-                      style={{
-                        color: '#ef4444',
-                        fontSize: '12px',
-                        fontWeight: 600,
-                        marginTop: '5px',
-                      }}
-                    >
-                      {mitraDuplicateError}
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  <label className={styles.formLabel}>
-                    Skala Usaha <span style={{ color: '#ef4444' }}>*</span>
-                  </label>
-                  <select
-                    required
-                    value={quickMitraForm.skalaUsaha}
-                    onChange={(e) =>
-                      setQuickMitraForm({ ...quickMitraForm, skalaUsaha: e.target.value })
-                    }
-                    className={`${styles.formSelect} ${!quickMitraForm.skalaUsaha ? styles.selectPlaceholder : ''}`}
-                  >
-                    <option value="" disabled>Pilih Skala Usaha</option>
-                    <option value="Besar">Besar</option>
-                    <option value="Menengah">Menengah</option>
-                    <option value="Kecil">Kecil</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className={styles.formLabel}>
-                    Alamat <span style={{ color: '#ef4444' }}>*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Masukkan Alamat Lengkap"
-                    value={quickMitraForm.alamat}
-                    onChange={(e) =>
-                      setQuickMitraForm({ ...quickMitraForm, alamat: e.target.value })
-                    }
-                    className={styles.formInput}
-                  />
-                </div>
-
-                <div>
-                  <label className={styles.formLabel}>
-                    Provinsi <span style={{ color: '#ef4444' }}>*</span>
-                  </label>
-                  <select
-                    required
-                    value={quickMitraForm.provinsi}
-                    onChange={(e) =>
-                      setQuickMitraForm({
-                        ...quickMitraForm,
-                        provinsi: e.target.value,
-                        kota: '',
-                      })
-                    }
-                    className={`${styles.formSelect} ${!quickMitraForm.provinsi ? styles.selectPlaceholder : ''}`}
-                  >
-                    <option value="" disabled>Pilih Provinsi</option>
-                    {DAFTAR_PROVINSI.map((prov) => (
-                      <option key={prov} value={prov}>
-                        {prov}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className={styles.formLabel}>
-                    Kota / Kabupaten <span style={{ color: '#ef4444' }}>*</span>
-                  </label>
-                  <select
-                    required
-                    disabled={!quickMitraForm.provinsi}
-                    value={quickMitraForm.kota}
-                    onChange={(e) =>
-                      setQuickMitraForm({ ...quickMitraForm, kota: e.target.value })
-                    }
-                    className={`${styles.formSelect} ${!quickMitraForm.kota ? styles.selectPlaceholder : ''}`}
-                  >
-                    <option value="" disabled>
-                      {quickMitraForm.provinsi
-                        ? 'Pilih Kota / Kabupaten'
-                        : 'Pilih Provinsi Terlebih Dahulu'}
-                    </option>
-                    {daftarKotaByProvinsi.map((kotaItem) => (
-                      <option key={kotaItem} value={kotaItem}>
-                        {kotaItem}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className={styles.formLabel}>
-                    Email <span style={{ color: '#ef4444' }}>*</span>
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="Masukkan Email"
-                    value={quickMitraForm.email}
-                    onChange={(e) =>
-                      setQuickMitraForm({ ...quickMitraForm, email: e.target.value })
-                    }
-                    className={styles.formInput}
-                  />
-                </div>
-
-                <div>
-                  <label className={styles.formLabel}>
-                    No NPWP <span style={{ color: '#ef4444' }}>*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Masukkan No. NPWP"
-                    value={quickMitraForm.noNpwp}
-                    onChange={(e) =>
-                      setQuickMitraForm({ ...quickMitraForm, noNpwp: e.target.value })
-                    }
-                    className={styles.formInput}
-                  />
-                </div>
-
-                <div>
-                  <label className={styles.formLabel}>
-                    PIC <span style={{ color: '#ef4444' }}>*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Masukkan Nama PIC"
-                    value={quickMitraForm.pic}
-                    onChange={(e) =>
-                      setQuickMitraForm({ ...quickMitraForm, pic: e.target.value })
-                    }
-                    className={styles.formInput}
-                  />
-                </div>
-
-                <div>
-                  <label className={styles.formLabel}>
-                    Nomor Handphone <span style={{ color: '#ef4444' }}>*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Masukkan No. Telepon"
-                    value={quickMitraForm.nomorHandphone}
-                    onChange={(e) =>
-                      setQuickMitraForm({ ...quickMitraForm, nomorHandphone: e.target.value })
-                    }
-                    className={styles.formInput}
-                  />
-                </div>
-
-                <div>
-                  <label className={styles.formLabel}>
-                    Jabatan <span style={{ color: '#ef4444' }}>*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Masukkan Jabatan"
-                    value={quickMitraForm.jabatan}
-                    onChange={(e) =>
-                      setQuickMitraForm({ ...quickMitraForm, jabatan: e.target.value })
-                    }
-                    className={styles.formInput}
-                  />
-                </div>
-              </div>
-
-              <div className={styles.modalFooterSplit}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowQuickMitraModal(false);
-                    setEditingMitraId(null);
-                    setMitraDuplicateError('');
-                  }}
-                  className={styles.btnOutlineDanger}
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={Boolean(mitraDuplicateError)}
-                  className={styles.btnPrimaryFull}
-                  style={
-                    mitraDuplicateError
-                      ? { backgroundColor: '#94a3b8', cursor: 'not-allowed' }
-                      : undefined
-                  }
-                >
-                  {editingMitraId ? 'Simpan Perubahan' : 'Simpan'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      {/* MODAL TAMBAH / EDIT MITRA (TERPISAH DI src/components/ModalMitra.jsx) */}
+      <ModalMitra
+        isOpen={showQuickMitraModal}
+        onClose={() => {
+          setShowQuickMitraModal(false);
+          setEditingMitraObj(null);
+        }}
+        editingMitra={editingMitraObj}
+        mitraList={mitraList}
+        defaultKategoriCommerce={praPoForm.kategoriCommerce || 'COMMERCE_1'}
+        defaultTglMulai={praPoForm.tglMulai}
+        defaultTglSelesai={praPoForm.tglSelesai}
+        onSaved={handleMitraSaved}
+      />
 
       {/* MODAL KONFIRMASI LANJUT KE STEP 2 PENAWARAN */}
       {showConfirmStep2 && (
